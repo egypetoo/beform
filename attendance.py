@@ -759,6 +759,12 @@ def build_report(punches: list, requests: list, employees: list, holidays: dict 
         for item in employees
         if item.get("active", True)
     }
+    for item in employees:
+        if not item.get("active", True) or not item.get("work_remote"):
+            continue
+        key = (item.get("device") or "", item.get("fingerprint") or "")
+        if key[0] and key[1] and key not in by_person:
+            by_person[key] = []
     covered = coverage_index(requests)
     saturday_work = saturday_work_index(requests)
     late_excuses = late_excuse_minutes_index(requests)
@@ -781,13 +787,13 @@ def build_report(punches: list, requests: list, employees: list, holidays: dict 
         by_person.items(),
         key=lambda item: (
             int(item[0][1]) if str(item[0][1]).isdigit() else 10**9,
-            (item[1][0].get("name") or "").lower(),
+            ((item[1][0].get("name") if item[1] else "") or employees_by_key.get(item[0], {}).get("name") or "").lower(),
             item[0][0],
         ),
     ):
         device, fingerprint = key
         employee = employees_by_key.get(key)
-        sample = days[0]
+        sample = days[0] if days else {}
         punches_by_day = {}
         for punch in days:
             punches_by_day[punch["date"]] = punch
@@ -806,6 +812,7 @@ def build_report(punches: list, requests: list, employees: list, holidays: dict 
         name = (employee or {}).get("name") or sample.get("name") or fingerprint
         department = (employee or {}).get("department") or ""
         normal_rules = bool((employee or {}).get("normal_rules"))
+        work_remote = bool((employee or {}).get("work_remote"))
         for day in calendar:
             punch = punches_by_day.get(day) or {
                 "fingerprint": fingerprint,
@@ -817,6 +824,15 @@ def build_report(punches: list, requests: list, employees: list, holidays: dict 
                 "absent": True,
             }
             types = covering_types(covered, device, fingerprint, day)
+            if (
+                work_remote
+                and not punch.get("clock_in")
+                and not punch.get("clock_out")
+                and not types
+                and day not in holidays
+                and not is_saturday(day)
+            ):
+                types = ["Work Remotely"]
             worked_saturday = bool(covering_types(saturday_work, device, fingerprint, day))
             excuse_minutes = late_excuse_minutes_for(late_excuses, device, fingerprint, day)
             late_excuse = excuse_minutes > 0
@@ -907,7 +923,12 @@ def build_report(punches: list, requests: list, employees: list, holidays: dict 
             ):
                 has_monthly_saturday = True
                 break
-        if saturday_days and not has_monthly_saturday and not skips_monthly_saturday(department, normal_rules):
+        if (
+            saturday_days
+            and not has_monthly_saturday
+            and not work_remote
+            and not skips_monthly_saturday(department, normal_rules)
+        ):
             target = saturday_days[-1]
             for row in export_rows:
                 if row["date"] != target:

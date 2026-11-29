@@ -155,8 +155,17 @@
                 <label for="fingerprint">Fingerprint number</label>
                 <input id="fingerprint" name="fingerprint" type="text" required inputmode="numeric"
                        pattern="[0-9]+" maxlength="10" placeholder="57">
+                <p class="muted" id="fingerprint-hint">The number on the fingerprint machine.</p>
             </section>
             <section class="field">
+                <label for="work_mode">Category</label>
+                <select id="work_mode" name="work_mode" required>
+                    <option value="office" selected>Office</option>
+                    <option value="remote">Work Remotely</option>
+                </select>
+                <p class="muted">Work Remotely uses a virtual fingerprint. It is not on a machine, but the employee can still submit requests, and they are included in the closing sheet.</p>
+            </section>
+            <section class="field" id="device-field">
                 <label for="device">Device</label>
                 <select id="device" name="device" required>
                     <option value="" disabled selected>Select device</option>
@@ -231,6 +240,7 @@
                                 <th>Team</th>
                                 <th>Leave days</th>
                                 <th>Rules</th>
+                                <th>Category</th>
                                 <th>Fingerprint</th>
                                 <th>Device</th>
                                 <th></th>
@@ -247,7 +257,8 @@
                                     data-original-leave="{{ employee.leave_days }}"
                                     data-original-rules="{{ '1' if employee.normal_rules else '0' }}"
                                     data-original-fingerprint="{{ employee.fingerprint }}"
-                                    data-original-device="{{ employee.device }}">
+                                    data-original-device="{{ employee.device }}"
+                                    data-original-mode="{{ employee.work_mode or 'office' }}">
                                     <td class="card-check">
                                         <input form="employee-bulk-form" class="row-check" type="checkbox"
                                                name="selected" value="{{ employee.id }}" aria-label="Select {{ employee.name }}">
@@ -281,6 +292,12 @@
                                         <select form="employee-save-form" name="normal_rules" aria-label="Attendance rules"
                                                 class="employee-rules"
                                                 data-rules="{{ '1' if employee.normal_rules else '0' }}">
+                                        </select>
+                                    </td>
+                                    <td data-label="Category">
+                                        <select form="employee-save-form" name="work_mode" aria-label="Category" class="employee-work-mode">
+                                            <option value="office" {% if not employee.work_remote %}selected{% endif %}>Office</option>
+                                            <option value="remote" {% if employee.work_remote %}selected{% endif %}>Work Remotely</option>
                                         </select>
                                     </td>
                                     <td data-label="Fingerprint">
@@ -389,6 +406,53 @@
             });
         }
 
+        const addWorkMode = document.getElementById('work_mode');
+        const addDevice = document.getElementById('device');
+        const addDeviceField = document.getElementById('device-field');
+        const fingerprintHint = document.getElementById('fingerprint-hint');
+        function syncAddWorkMode() {
+            if (!addWorkMode || !addDevice) return;
+            const remote = addWorkMode.value === 'remote';
+            if (addDeviceField) addDeviceField.hidden = remote;
+            addDevice.required = !remote;
+            if (remote) {
+                if (![...addDevice.options].some((option) => option.value === 'Remote')) {
+                    addDevice.add(new Option('Remote', 'Remote'));
+                }
+                addDevice.value = 'Remote';
+            } else if (addDevice.value === 'Remote') {
+                addDevice.value = '';
+            }
+            if (fingerprintHint) {
+                fingerprintHint.textContent = remote
+                    ? 'Virtual fingerprint. It is not on a machine. The employee uses it to submit requests.'
+                    : 'The number on the fingerprint machine.';
+            }
+        }
+        if (addWorkMode) {
+            addWorkMode.addEventListener('change', syncAddWorkMode);
+            syncAddWorkMode();
+        }
+        document.querySelectorAll('.employee-work-mode').forEach((select) => {
+            const row = select.closest('tr');
+            const device = row ? row.querySelector('select[name="device"]') : null;
+            function syncRowMode() {
+                if (!device) return;
+                const remote = select.value === 'remote';
+                if (remote) {
+                    if (![...device.options].some((option) => option.value === 'Remote')) {
+                        device.add(new Option('Remote', 'Remote'));
+                    }
+                    device.value = 'Remote';
+                    device.disabled = true;
+                } else {
+                    device.disabled = false;
+                    if (device.value === 'Remote') device.value = '';
+                }
+            }
+            select.addEventListener('change', syncRowMode);
+            syncRowMode();
+        });
         const addDepartment = document.getElementById('department');
         const addTeam = document.getElementById('team');
         const addRulesCard = document.getElementById('normal-rules-card');
@@ -548,6 +612,7 @@
                 rules: (row.querySelector('select[name="normal_rules"]') || {}).value || '0',
                 fingerprint: (row.querySelector('input[name="fingerprint"]') || {}).value || '',
                 device: (row.querySelector('select[name="device"]') || {}).value || '',
+                mode: (row.querySelector('select[name="work_mode"]') || {}).value || 'office',
             };
         }
         function rowIsDirty(row) {
@@ -560,6 +625,7 @@
                 || String(current.rules) !== String(row.dataset.originalRules || '0')
                 || current.fingerprint !== (row.dataset.originalFingerprint || '')
                 || current.device !== (row.dataset.originalDevice || '')
+                || current.mode !== (row.dataset.originalMode || 'office')
             );
         }
         if (saveForm) {
@@ -568,8 +634,13 @@
                 let dirtyCount = 0;
                 rows.forEach((row) => {
                     const dirty = rowIsDirty(row);
+                    const remote = (row.querySelector('select[name="work_mode"]') || {}).value === 'remote';
                     row.querySelectorAll('[form="employee-save-form"]').forEach((field) => {
                         field.disabled = !dirty;
+                        if (dirty && remote && field.name === 'device') {
+                            field.disabled = false;
+                            field.value = 'Remote';
+                        }
                     });
                     if (dirty) dirtyCount += 1;
                 });

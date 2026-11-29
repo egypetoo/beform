@@ -135,6 +135,7 @@ def init_db() -> None:
         _ensure_employee_pin_columns(conn)
         _ensure_employee_branch_manager_column(conn)
         _ensure_employee_job_role_column(conn)
+        _ensure_employee_work_mode_column(conn)
         _ensure_employee_change_requests_table(conn)
         conn.execute(
             """
@@ -251,6 +252,26 @@ def _ensure_employee_job_role_column(conn) -> None:
     columns = {row[1] for row in conn.execute("PRAGMA table_info(employees)")}
     if "job_role" not in columns:
         conn.execute("ALTER TABLE employees ADD COLUMN job_role TEXT NOT NULL DEFAULT ''")
+
+
+WORK_MODE_OFFICE = "office"
+WORK_MODE_REMOTE = "remote"
+REMOTE_DEVICE = "Remote"
+
+
+def normalize_work_mode(value) -> str:
+    text = re.sub(r"[\s\-]+", "_", str(value or "").strip().lower())
+    if text in {"remote", "remotely", "work_remote", "work_remotely"}:
+        return WORK_MODE_REMOTE
+    return WORK_MODE_OFFICE
+
+
+def _ensure_employee_work_mode_column(conn) -> None:
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(employees)")}
+    if "work_mode" not in columns:
+        conn.execute(
+            f"ALTER TABLE employees ADD COLUMN work_mode TEXT NOT NULL DEFAULT '{WORK_MODE_OFFICE}'"
+        )
 
 
 def set_employee_job_role(employee_id: int, job_role: str) -> bool:
@@ -1538,6 +1559,7 @@ def delete_user(user_id: int) -> bool:
 DEFAULT_DEVICES = ["F8", "F9", "Maadi"]
 NAMED_DEVICES = {
     "MAADI": "Maadi",
+    "REMOTE": "Remote",
 }
 MAX_EMPLOYEE_IMPORT_ROWS = 800
 
@@ -1610,6 +1632,8 @@ def _row_to_employee(row) -> dict:
         "has_pin": bool(row["pin_hash"]) if "pin_hash" in keys else False,
         "branch_manager": bool(int(row["branch_manager"] or 0)) if "branch_manager" in keys else False,
         "job_role": (row["job_role"] or "") if "job_role" in keys else "",
+        "work_mode": normalize_work_mode(row["work_mode"]) if "work_mode" in keys else WORK_MODE_OFFICE,
+        "work_remote": normalize_work_mode(row["work_mode"] if "work_mode" in keys else "") == WORK_MODE_REMOTE,
         "active": bool(row["active"]),
         "created_at": row["created_at"],
     }
@@ -1818,10 +1842,14 @@ def create_employee(
     team: str = "",
     leave_days=None,
     normal_rules=False,
+    work_mode: str = WORK_MODE_OFFICE,
 ) -> dict:
     name = name.strip()
     department = department.strip()
     fingerprint = normalize_fingerprint_id(fingerprint)
+    work_mode = normalize_work_mode(work_mode)
+    if work_mode == WORK_MODE_REMOTE:
+        device = REMOTE_DEVICE
     device = normalize_device(device)
     team = normalize_employee_team(department, team)
     leave_days = normalize_leave_days(leave_days if leave_days is not None else DEFAULT_LEAVE_DAYS)
@@ -1834,11 +1862,12 @@ def create_employee(
             cursor = conn.execute(
                 """
                 INSERT INTO employees (
-                    name, department, fingerprint, device, team, leave_days, normal_rules, active, created_at
+                    name, department, fingerprint, device, team, leave_days, normal_rules,
+                    work_mode, active, created_at
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
                 """,
-                (name, department, fingerprint, device, team, leave_days, int(normal_rules), now),
+                (name, department, fingerprint, device, team, leave_days, int(normal_rules), work_mode, now),
             )
             conn.commit()
             employee_id = cursor.lastrowid
@@ -1855,6 +1884,8 @@ def create_employee(
         "team": team,
         "leave_days": leave_days,
         "normal_rules": normal_rules,
+        "work_mode": work_mode,
+        "work_remote": work_mode == WORK_MODE_REMOTE,
     }
 
 
@@ -1867,10 +1898,14 @@ def update_employee(
     team: str = "",
     leave_days=None,
     normal_rules=False,
+    work_mode: str = WORK_MODE_OFFICE,
 ) -> bool:
     name = name.strip()
     department = department.strip()
     fingerprint = normalize_fingerprint_id(fingerprint)
+    work_mode = normalize_work_mode(work_mode)
+    if work_mode == WORK_MODE_REMOTE:
+        device = REMOTE_DEVICE
     device = normalize_device(device)
     team = normalize_employee_team(department, team)
     leave_days = normalize_leave_days(leave_days if leave_days is not None else DEFAULT_LEAVE_DAYS)
@@ -1883,10 +1918,20 @@ def update_employee(
                 """
                 UPDATE employees
                 SET name = ?, department = ?, fingerprint = ?, device = ?, team = ?,
-                    leave_days = ?, normal_rules = ?
+                    leave_days = ?, normal_rules = ?, work_mode = ?
                 WHERE id = ?
                 """,
-                (name, department, fingerprint, device, team, leave_days, int(normal_rules), employee_id),
+                (
+                    name,
+                    department,
+                    fingerprint,
+                    device,
+                    team,
+                    leave_days,
+                    int(normal_rules),
+                    work_mode,
+                    employee_id,
+                ),
             )
             conn.commit()
             updated = cursor.rowcount > 0

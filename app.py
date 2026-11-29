@@ -4151,6 +4151,9 @@ def save_employees_bulk_from_form() -> tuple[int, list]:
     teams = request.form.getlist("team")
     leave_days_list = request.form.getlist("leave_days")
     normal_rules_list = request.form.getlist("normal_rules")
+    work_modes = request.form.getlist("work_mode")
+    if len(work_modes) != len(ids):
+        work_modes = [user_store.WORK_MODE_OFFICE] * len(ids)
     lengths = [
         len(ids),
         len(names),
@@ -4160,6 +4163,7 @@ def save_employees_bulk_from_form() -> tuple[int, list]:
         len(teams),
         len(leave_days_list),
         len(normal_rules_list),
+        len(work_modes),
     ]
     if not ids or len(set(lengths)) != 1:
         return 0, ["Could not save the employee list. Refresh and try again."]
@@ -4178,6 +4182,9 @@ def save_employees_bulk_from_form() -> tuple[int, list]:
         team = teams[index]
         leave_days = leave_days_list[index]
         normal_rules = normal_rules_list[index]
+        work_mode = user_store.normalize_work_mode(work_modes[index])
+        if work_mode == user_store.WORK_MODE_REMOTE:
+            device = user_store.REMOTE_DEVICE
         department_label = maps["labels"].get(department_value, department_value)
         if not attendance.is_sales_department(department_label):
             normal_rules = "0"
@@ -4205,10 +4212,10 @@ def save_employees_bulk_from_form() -> tuple[int, list]:
             errors.append(f"{(name or 'Employee').strip()}: " + " ".join(issues))
             continue
         pending.append(
-            (employee_id, name, department_label, fingerprint, device, team, leave_days, normal_rules)
+            (employee_id, name, department_label, fingerprint, device, team, leave_days, normal_rules, work_mode)
         )
     updated = 0
-    for employee_id, name, department_label, fingerprint, device, team, leave_days, normal_rules in pending:
+    for employee_id, name, department_label, fingerprint, device, team, leave_days, normal_rules, work_mode in pending:
         try:
             if user_store.update_employee(
                 employee_id,
@@ -4219,6 +4226,7 @@ def save_employees_bulk_from_form() -> tuple[int, list]:
                 team,
                 leave_days,
                 normal_rules,
+                work_mode,
             ):
                 updated += 1
         except ValueError as exc:
@@ -4253,6 +4261,9 @@ def employees_admin():
         team = request.form.get("team", "")
         leave_days = request.form.get("leave_days", str(user_store.DEFAULT_LEAVE_DAYS))
         normal_rules = request.form.get("normal_rules") == "1"
+        work_mode = user_store.normalize_work_mode(request.form.get("work_mode"))
+        if work_mode == user_store.WORK_MODE_REMOTE:
+            device = user_store.REMOTE_DEVICE
         department_label = maps["labels"].get(department_value, "")
         if not attendance.is_sales_department(department_label):
             normal_rules = False
@@ -4277,6 +4288,7 @@ def employees_admin():
                     team,
                     leave_days,
                     normal_rules,
+                    work_mode,
                 )
                 invalidate_form_meta()
                 flash("Employee added.", "success")
