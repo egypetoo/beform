@@ -290,26 +290,50 @@ def parse_xls_cells(raw: bytes) -> dict:
     return cells
 
 
+def xls_column_map(cells: dict) -> tuple[dict, int | None]:
+    """Map fields from the header row so an inserted column does not shift the data."""
+    for row in sorted(cells):
+        labels = {
+            str(value).strip().lower(): col
+            for col, value in cells[row].items()
+        }
+        if "date" not in labels:
+            continue
+        if not any(key in labels for key in ("ac-no.", "ac-no", "ac no", "fingerprint")):
+            continue
+        mapping = {}
+        for label, col in labels.items():
+            field = HEADER_ALIASES.get(label)
+            if field and field not in mapping:
+                mapping[field] = col
+        if "fingerprint" in mapping and "date" in mapping:
+            return mapping, row
+    return dict(XLS_COLUMNS), None
+
+
 def rows_from_xls(raw: bytes, fallback_device: str = "") -> list:
     cells = parse_xls_cells(raw)
+    mapping, header_row = xls_column_map(cells)
     rows = []
-    for columns in cells.values():
-        fingerprint = user_store.normalize_fingerprint_id(columns.get(XLS_COLUMNS["fingerprint"], ""))
-        day = parse_day(columns.get(XLS_COLUMNS["date"], ""))
+    for row_index, columns in cells.items():
+        if header_row is not None and row_index == header_row:
+            continue
+        fingerprint = user_store.normalize_fingerprint_id(columns.get(mapping.get("fingerprint", XLS_COLUMNS["fingerprint"]), ""))
+        day = parse_day(columns.get(mapping.get("date", XLS_COLUMNS["date"]), ""))
         if not fingerprint or not day:
             continue
-        timetable = columns.get(XLS_COLUMNS["timetable"], "")
+        timetable = columns.get(mapping.get("timetable", XLS_COLUMNS["timetable"]), "")
         device = user_store.normalize_device(timetable) or fallback_device
-        clock_in = parse_time(columns.get(XLS_COLUMNS["clock_in"], ""))
-        clock_out = parse_time(columns.get(XLS_COLUMNS["clock_out"], ""))
+        clock_in = parse_time(columns.get(mapping.get("clock_in", XLS_COLUMNS["clock_in"]), ""))
+        clock_out = parse_time(columns.get(mapping.get("clock_out", XLS_COLUMNS["clock_out"]), ""))
         rows.append({
             "fingerprint": fingerprint,
-            "name": str(columns.get(XLS_COLUMNS["name"], "")).strip(),
+            "name": str(columns.get(mapping.get("name", XLS_COLUMNS["name"]), "")).strip(),
             "date": day,
             "device": device,
             "clock_in": clock_in,
             "clock_out": clock_out,
-            "absent": is_true(columns.get(XLS_COLUMNS["absent"], "")) or not (clock_in or clock_out),
+            "absent": is_true(columns.get(mapping.get("absent", XLS_COLUMNS["absent"]), "")) or not (clock_in or clock_out),
         })
         if len(rows) > MAX_ATTENDANCE_ROWS:
             raise ValueError("Attendance file has too many rows.")
