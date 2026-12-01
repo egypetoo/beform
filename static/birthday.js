@@ -97,11 +97,44 @@
         }
     }
 
+    function joinNames(names) {
+        if (names.length <= 1) return names[0] || "";
+        if (names.length === 2) return names[0] + " and " + names[1];
+        return names.slice(0, -1).join(", ") + ", and " + names[names.length - 1];
+    }
+
+    function birthdayNotice(name, birthdayToday, colleagues) {
+        const others = (colleagues || []).map(function (item) {
+            return String(item || "").trim();
+        }).filter(Boolean);
+        if (birthdayToday && others.length === 1) {
+            return "Happy Birthday, " + name + ". " + others[0] + " also has a birthday today.";
+        }
+        if (birthdayToday && others.length > 1) {
+            return "Happy Birthday, " + name + ". " + joinNames(others) + " also have birthdays today.";
+        }
+        if (birthdayToday) return "Happy Birthday, " + name;
+        if (others.length === 1) return "Today is " + others[0] + "'s birthday";
+        if (others.length > 1) return "Birthdays in your department today: " + joinNames(others);
+        return "";
+    }
+
+    window.showDepartmentBirthdays = function (info) {
+        const name = String((info && info.name) || "").trim();
+        const notice = birthdayNotice(name, !!(info && info.birthdayToday), info && info.colleagues);
+        if (!notice) {
+            window.hideBirthdayFireworks();
+            return "";
+        }
+        window.showBirthdayFireworks(notice);
+        return notice;
+    };
+
     window.showBirthdayFireworks = function (name) {
         const label = String(name || "").trim();
         if (!label || activeName === label) return;
         activeName = label;
-        toast.textContent = "Happy Birthday, " + label;
+        toast.textContent = label;
         toast.hidden = false;
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (reduce) {

@@ -525,15 +525,16 @@
                 nameInput.readOnly = true;
                 nameInput.classList.add('is-matched');
                 departmentSelect.classList.add('is-matched');
+                const notice = window.showDepartmentBirthdays
+                    ? window.showDepartmentBirthdays({
+                        name: rows[0].name,
+                        birthdayToday: !!rows[0].birthday_today,
+                        colleagues: rows[0].colleague_birthdays || [],
+                    })
+                    : '';
                 if (nameHint) {
-                    nameHint.textContent = rows[0].birthday_today
-                        ? 'Happy Birthday. Name matched from your fingerprint, department, and team.'
-                        : 'Name matched from your fingerprint, department, and team.';
-                }
-                if (rows[0].birthday_today && window.showBirthdayFireworks) {
-                    window.showBirthdayFireworks(rows[0].name);
-                } else if (window.hideBirthdayFireworks) {
-                    window.hideBirthdayFireworks();
+                    const matched = 'Name matched from your fingerprint, department, and team.';
+                    nameHint.textContent = notice ? notice + ' ' + matched : matched;
                 }
                 if (rows[0].device) {
                     deviceSelect.innerHTML = '';
@@ -672,8 +673,14 @@
         });
     </script>
     {% include "_turnstile_js.html" %}
-    {% if employee_identity and employee_identity.birthday_today %}
-        <script>window.showBirthdayFireworks({{ employee_identity.name | tojson }});</script>
+    {% if employee_identity and (employee_identity.birthday_today or employee_identity.colleague_birthdays) %}
+        <script>
+            window.showDepartmentBirthdays({
+                name: {{ employee_identity.name | tojson }},
+                birthdayToday: {{ employee_identity.birthday_today | tojson }},
+                colleagues: {{ employee_identity.colleague_birthdays | tojson }},
+            });
+        </script>
     {% endif %}
     {% include "_pwa_foot.html" %}
 </body>

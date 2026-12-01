@@ -242,6 +242,25 @@ def birthday_is_today(value, today: datetime | None = None) -> bool:
     return False
 
 
+def colleague_birthday_names(department: str, exclude_id: int | None = None) -> list[str]:
+    """Names of active coworkers in the same department whose birthday is today."""
+    key = (department or "").strip().lower()
+    if not key:
+        return []
+    names = []
+    for person in list_employees():
+        if not person.get("active", True):
+            continue
+        if exclude_id is not None and person.get("id") == exclude_id:
+            continue
+        if (person.get("department") or "").strip().lower() != key:
+            continue
+        if birthday_is_today(person.get("birthday") or ""):
+            names.append(person["name"])
+    names.sort(key=str.lower)
+    return names
+
+
 def _ensure_employee_branch_manager_column(conn) -> None:
     columns = {row[1] for row in conn.execute("PRAGMA table_info(employees)")}
     if "branch_manager" not in columns:
