@@ -17,9 +17,9 @@
             <p class="eyebrow">Human Resources</p>
             <h1>HR Request Form</h1>
             <p class="subtitle">Enter your fingerprint, choose department and team, and your name will appear automatically.</p>
-            <div class="date-badge">
-                <span>Today</span>
-                <strong>{{ today_display }}</strong>
+            <div class="date-badge" id="today-badge">
+                <span id="today-label">Today</span>
+                <strong id="today-value">{{ today_display }}</strong>
             </div>
             <input type="hidden" name="request_date" value="{{ today }}" form="hr-form">
         </header>

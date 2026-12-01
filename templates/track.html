@@ -17,6 +17,10 @@
             <p class="eyebrow">Request Status</p>
             <h1>Track your request</h1>
             <p class="subtitle">Enter your fingerprint number. Your department and name will appear automatically.</p>
+            <div class="date-badge" id="today-badge" data-placeholder="1" hidden>
+                <span id="today-label" hidden>Today</span>
+                <strong id="today-value"></strong>
+            </div>
         </header>
 
         {% with messages = get_flashed_messages(with_categories=true) %}

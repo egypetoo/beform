@@ -1644,28 +1644,24 @@ html[data-theme="light"] .snow__flake:nth-child(5n)::before {
     pointer-events: none;
 }
 
-.birthday-toast {
-    position: fixed;
-    top: max(18px, env(safe-area-inset-top));
-    left: 50%;
-    z-index: 7;
-    transform: translateX(-50%);
-    margin: 0;
-    padding: 12px 18px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 213, 106, 0.55);
-    background: rgba(18, 14, 8, 0.88);
-    color: #ffe7b0;
-    font-weight: 800;
-    letter-spacing: 0.01em;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
-    pointer-events: none;
-    text-align: center;
-    max-width: min(92vw, 520px);
+.date-badge.is-birthday {
+    max-width: min(100%, 340px);
+    border-color: rgba(255, 213, 106, 0.55);
+    background: rgba(255, 213, 106, 0.14);
 }
 
-html[data-theme="light"] .birthday-toast {
-    background: rgba(255, 248, 236, 0.96);
-    color: #9a4e08;
+.date-badge.is-birthday strong {
+    color: #ffe7b0;
+    font-size: 15px;
+    line-height: 1.35;
+    white-space: normal;
+}
+
+html[data-theme="light"] .date-badge.is-birthday {
+    background: rgba(255, 236, 204, 0.95);
     border-color: rgba(227, 111, 18, 0.35);
+}
+
+html[data-theme="light"] .date-badge.is-birthday strong {
+    color: #9a4e08;
 }

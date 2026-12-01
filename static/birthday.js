@@ -1,7 +1,23 @@
 (function () {
+    let pending = null;
+
+    window.showDepartmentBirthdays = function (info) {
+        pending = info || null;
+        return "";
+    };
+    window.showBirthdayFireworks = function () {};
+    window.hideBirthdayFireworks = function () {};
+
+    function boot() {
     const canvas = document.getElementById("birthday-canvas");
-    const toast = document.getElementById("birthday-toast");
-    if (!canvas || !toast) return;
+    const badge = document.getElementById("today-badge");
+    const todayLabel = document.getElementById("today-label");
+    const todayValue = document.getElementById("today-value");
+    if (!canvas || !badge || !todayValue) return;
+
+    const savedLabel = todayLabel ? todayLabel.textContent : "";
+    const savedValue = todayValue.textContent;
+    const placeholder = badge.dataset.placeholder === "1";
 
     const ctx = canvas.getContext("2d");
     const colors = ["#f58220", "#ffd56a", "#ffffff", "#7ec8ff", "#ff6b9a", "#ffe08a"];
@@ -130,19 +146,34 @@
         return notice;
     };
 
+    function showBirthdayMessage(label) {
+        todayValue.textContent = label;
+        if (todayLabel) todayLabel.hidden = true;
+        badge.hidden = false;
+        badge.classList.add("is-birthday");
+    }
+
+    function restoreDateBadge() {
+        badge.classList.remove("is-birthday");
+        if (placeholder) {
+            badge.hidden = true;
+            todayValue.textContent = "";
+            return;
+        }
+        todayValue.textContent = savedValue;
+        if (todayLabel) {
+            todayLabel.hidden = false;
+            todayLabel.textContent = savedLabel;
+        }
+    }
+
     window.showBirthdayFireworks = function (name) {
         const label = String(name || "").trim();
         if (!label || activeName === label) return;
         activeName = label;
-        toast.textContent = label;
-        toast.hidden = false;
+        showBirthdayMessage(label);
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (reduce) {
-            window.setTimeout(function () {
-                if (activeName === label) window.hideBirthdayFireworks();
-            }, 7000);
-            return;
-        }
+        if (reduce) return;
         resize();
         canvas.hidden = false;
         particles = [];
@@ -152,19 +183,25 @@
         launch();
         launch();
         raf = requestAnimationFrame(frame);
-        window.setTimeout(function () {
-            if (activeName === label) toast.hidden = true;
-        }, 11000);
     };
 
     window.hideBirthdayFireworks = function () {
-        if (!activeName && toast.hidden && canvas.hidden) return;
+        if (!activeName && canvas.hidden && !badge.classList.contains("is-birthday")) return;
         activeName = "";
-        toast.hidden = true;
+        restoreDateBadge();
         finish();
     };
 
     window.addEventListener("resize", function () {
         if (!canvas.hidden) resize();
     });
+
+    if (pending) window.showDepartmentBirthdays(pending);
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", boot);
+    } else {
+        boot();
+    }
 })();
