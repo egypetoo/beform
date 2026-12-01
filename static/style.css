@@ -1665,3 +1665,119 @@ html[data-theme="light"] .date-badge.is-birthday {
 html[data-theme="light"] .date-badge.is-birthday strong {
     color: #9a4e08;
 }
+
+.employee-table,
+.employee-table tbody {
+    display: block;
+    width: 100%;
+}
+
+.employee-table thead {
+    display: none;
+}
+
+.employee-table tbody tr.employee-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 14px;
+    width: 100%;
+    margin: 0 0 12px;
+    padding: 16px 16px 14px 48px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--surface-2);
+    box-sizing: border-box;
+}
+
+.employee-table tbody tr.employee-row[hidden] {
+    display: none !important;
+}
+
+.employee-table th,
+.employee-table td {
+    white-space: normal;
+    border-bottom: none;
+    text-align: left;
+}
+
+.employee-table tbody td {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    width: auto;
+    max-width: none;
+    padding: 0;
+    overflow: visible;
+}
+
+.employee-table tbody td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.3;
+}
+
+.employee-table td.card-check {
+    position: absolute;
+    top: 22px;
+    left: 16px;
+    width: auto;
+    padding: 0;
+}
+
+.employee-table td.card-check::before {
+    content: none;
+}
+
+.employee-table td.card-name {
+    grid-column: 1 / -1;
+}
+
+.employee-table td.card-name input {
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.employee-table td input,
+.employee-table td select {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.employee-table td.card-actions {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.employee-table td.card-actions::before {
+    flex: 1 0 100%;
+}
+
+.employee-table td.card-actions form {
+    margin: 0;
+}
+
+.employee-table .employee-job-role {
+    width: min(100%, 240px);
+}
+
+@media (max-width: 800px) {
+    .employee-table tbody tr.employee-row {
+        grid-template-columns: 1fr;
+        padding: 48px 14px 14px;
+    }
+
+    .employee-table td.card-check {
+        top: 14px;
+        left: 14px;
+    }
+}
