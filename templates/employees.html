@@ -244,10 +244,10 @@
                                 <th>Name</th>
                                 <th>Department</th>
                                 <th>Team</th>
-                                <th>Leave days</th>
                                 <th>Birthday</th>
                                 <th>Rules</th>
                                 <th>Category</th>
+                                <th>Leave days</th>
                                 <th>Fingerprint</th>
                                 <th>Device</th>
                                 <th></th>
@@ -291,11 +291,6 @@
                                             <option value="">Department only</option>
                                         </select>
                                     </td>
-                                    <td data-label="Leave days">
-                                        <input form="employee-save-form" class="inline-edit leave-days-input" type="number"
-                                               name="leave_days" value="{{ employee.leave_days }}"
-                                               min="0" max="365" step="1" required aria-label="Leave days">
-                                    </td>
                                     <td data-label="Birthday">
                                         <input form="employee-save-form" class="inline-edit" type="date"
                                                name="birthday" value="{{ employee.birthday or '' }}"
@@ -313,16 +308,26 @@
                                             <option value="remote" {% if employee.work_remote %}selected{% endif %}>Work Remotely</option>
                                         </select>
                                     </td>
-                                    <td data-label="Fingerprint">
-                                        <input form="employee-save-form" class="inline-edit" type="text" name="fingerprint"
-                                               value="{{ employee.fingerprint }}" required inputmode="numeric" maxlength="10" aria-label="Fingerprint">
-                                    </td>
-                                    <td data-label="Device">
-                                        <select form="employee-save-form" name="device" required aria-label="Device">
-                                            {% for device in devices %}
-                                                <option value="{{ device }}" {% if employee.device == device %}selected{% endif %}>{{ device }}</option>
-                                            {% endfor %}
-                                        </select>
+                                    <td class="compact-row">
+                                        <label>
+                                            Leave days
+                                            <input form="employee-save-form" class="inline-edit leave-days-input compact-leave" type="number"
+                                                   name="leave_days" value="{{ employee.leave_days }}"
+                                                   min="0" max="365" step="1" required aria-label="Leave days">
+                                        </label>
+                                        <label>
+                                            Fingerprint
+                                            <input form="employee-save-form" class="inline-edit compact-fingerprint" type="text" name="fingerprint"
+                                                   value="{{ employee.fingerprint }}" required inputmode="numeric" maxlength="10" aria-label="Fingerprint">
+                                        </label>
+                                        <label>
+                                            Device
+                                            <select form="employee-save-form" class="compact-device" name="device" required aria-label="Device">
+                                                {% for device in devices %}
+                                                    <option value="{{ device }}" {% if employee.device == device %}selected{% endif %}>{{ device }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </label>
                                     </td>
                                     <td class="card-actions" data-label="Account">
                                         {% if employee.department in job_roles_by_department %}

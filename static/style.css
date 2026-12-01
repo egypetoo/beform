@@ -1750,6 +1750,51 @@ html[data-theme="light"] .date-badge.is-birthday strong {
     max-width: 100%;
 }
 
+.employee-table td.compact-row {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px 18px;
+}
+
+.employee-table td.compact-row::before {
+    content: none;
+}
+
+.employee-table td.compact-row label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: auto;
+    margin: 0;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.employee-table td.compact-row .compact-leave,
+.employee-table td.compact-row .compact-fingerprint,
+.employee-table td.compact-row .compact-device {
+    width: 96px;
+    min-width: 96px;
+    max-width: 100%;
+    height: 46px;
+    box-sizing: border-box;
+}
+
+.employee-table td.compact-row .compact-fingerprint {
+    width: 120px;
+    min-width: 120px;
+}
+
+.employee-table td.compact-row .compact-device {
+    width: 140px;
+    min-width: 140px;
+}
+
 .employee-table td.card-actions {
     grid-column: 1 / -1;
     flex-direction: row;
