@@ -1471,6 +1471,7 @@ def employees_for_fingerprint_lookup(fingerprint: str) -> list:
             "team": employee.get("team") or "",
             "device": employee.get("device") or "",
             "normal_rules": bool(employee.get("normal_rules")),
+            "birthday_today": user_store.birthday_is_today(employee.get("birthday") or ""),
         })
     return rows
 
@@ -2106,6 +2107,7 @@ def employee_identity(employee: dict | None) -> dict | None:
         "team": employee.get("team") or "",
         "device": employee.get("device") or "",
         "normal_rules": bool(employee.get("normal_rules")),
+        "birthday_today": user_store.birthday_is_today(employee.get("birthday") or ""),
     }
 
 
@@ -4152,6 +4154,7 @@ def save_employees_bulk_from_form() -> tuple[int, list]:
     leave_days_list = request.form.getlist("leave_days")
     normal_rules_list = request.form.getlist("normal_rules")
     work_modes = request.form.getlist("work_mode")
+    birthdays = request.form.getlist("birthday")
     if len(work_modes) != len(ids):
         work_modes = [user_store.WORK_MODE_OFFICE] * len(ids)
     lengths = [
@@ -4164,6 +4167,7 @@ def save_employees_bulk_from_form() -> tuple[int, list]:
         len(leave_days_list),
         len(normal_rules_list),
         len(work_modes),
+        len(birthdays),
     ]
     if not ids or len(set(lengths)) != 1:
         return 0, ["Could not save the employee list. Refresh and try again."]
@@ -4183,6 +4187,8 @@ def save_employees_bulk_from_form() -> tuple[int, list]:
         leave_days = leave_days_list[index]
         normal_rules = normal_rules_list[index]
         work_mode = user_store.normalize_work_mode(work_modes[index])
+        birthday = birthdays[index]
+        birthday_issue = user_store.birthday_error(birthday)
         if work_mode == user_store.WORK_MODE_REMOTE:
             device = user_store.REMOTE_DEVICE
         department_label = maps["labels"].get(department_value, department_value)
@@ -4197,6 +4203,8 @@ def save_employees_bulk_from_form() -> tuple[int, list]:
             employee_id,
             team,
         )
+        if birthday_issue:
+            issues = list(issues) + [birthday_issue]
         key = (
             user_store.normalize_device(device),
             user_store.normalize_fingerprint_id(fingerprint),
@@ -4212,10 +4220,32 @@ def save_employees_bulk_from_form() -> tuple[int, list]:
             errors.append(f"{(name or 'Employee').strip()}: " + " ".join(issues))
             continue
         pending.append(
-            (employee_id, name, department_label, fingerprint, device, team, leave_days, normal_rules, work_mode)
+            (
+                employee_id,
+                name,
+                department_label,
+                fingerprint,
+                device,
+                team,
+                leave_days,
+                normal_rules,
+                work_mode,
+                birthday,
+            )
         )
     updated = 0
-    for employee_id, name, department_label, fingerprint, device, team, leave_days, normal_rules, work_mode in pending:
+    for (
+        employee_id,
+        name,
+        department_label,
+        fingerprint,
+        device,
+        team,
+        leave_days,
+        normal_rules,
+        work_mode,
+        birthday,
+    ) in pending:
         try:
             if user_store.update_employee(
                 employee_id,
@@ -4227,6 +4257,7 @@ def save_employees_bulk_from_form() -> tuple[int, list]:
                 leave_days,
                 normal_rules,
                 work_mode,
+                birthday,
             ):
                 updated += 1
         except ValueError as exc:
@@ -4262,6 +4293,7 @@ def employees_admin():
         leave_days = request.form.get("leave_days", str(user_store.DEFAULT_LEAVE_DAYS))
         normal_rules = request.form.get("normal_rules") == "1"
         work_mode = user_store.normalize_work_mode(request.form.get("work_mode"))
+        birthday = request.form.get("birthday", "")
         if work_mode == user_store.WORK_MODE_REMOTE:
             device = user_store.REMOTE_DEVICE
         department_label = maps["labels"].get(department_value, "")
@@ -4275,6 +4307,9 @@ def employees_admin():
             maps["label_set"],
             team=team,
         )
+        birthday_issue = user_store.birthday_error(birthday)
+        if birthday_issue:
+            errors = list(errors) + [birthday_issue]
         if errors:
             for error in errors:
                 flash(error, "error")
@@ -4289,6 +4324,7 @@ def employees_admin():
                     leave_days,
                     normal_rules,
                     work_mode,
+                    birthday,
                 )
                 invalidate_form_meta()
                 flash("Employee added.", "success")

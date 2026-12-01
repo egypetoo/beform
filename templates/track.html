@@ -10,6 +10,7 @@
 <body class="season-winter">
     <div class="glow"></div>
     {% include "_winter.html" %}
+    {% include "_birthday.html" %}
     <main class="page">
         <header class="hero">
             {% include "_brand_row.html" %}
@@ -500,7 +501,14 @@
                 nameInput.classList.add('is-matched');
                 departmentSelect.classList.add('is-matched');
                 if (nameHint) {
-                    nameHint.textContent = 'Name matched from your fingerprint and department.';
+                    nameHint.textContent = rows[0].birthday_today
+                        ? 'Happy Birthday. Name matched from your fingerprint and department.'
+                        : 'Name matched from your fingerprint and department.';
+                }
+                if (rows[0].birthday_today && window.showBirthdayFireworks) {
+                    window.showBirthdayFireworks(rows[0].name);
+                } else if (window.hideBirthdayFireworks) {
+                    window.hideBirthdayFireworks();
                 }
                 if (rows[0].device) {
                     deviceSelect.innerHTML = '';
@@ -514,6 +522,7 @@
             nameInput.readOnly = true;
             nameInput.classList.remove('is-matched');
             departmentSelect.classList.remove('is-matched');
+            if (window.hideBirthdayFireworks) window.hideBirthdayFireworks();
             if (!nameHint) return;
             const fp = (fingerprint.value || '').replace(/\D/g, '');
             if (!fp) {
@@ -570,6 +579,9 @@
     </script>
     {% endif %}
     {% include "_turnstile_js.html" %}
+    {% if employee_identity and employee_identity.birthday_today %}
+        <script>window.showBirthdayFireworks({{ employee_identity.name | tojson }});</script>
+    {% endif %}
     {% include "_pwa_foot.html" %}
 </body>
 </html>

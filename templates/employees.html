@@ -68,7 +68,7 @@
         <form class="form-shell" method="post" action="{{ url_for('employees_import') }}" enctype="multipart/form-data">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <h2 class="section-title">Upload employees</h2>
-            <p class="muted">Excel columns: <strong>name, department, fingerprint, device, team, normal_rules</strong>. Device is F8, F9, or Maadi. Team is optional: leave it empty to link the employee to the department only. Set <strong>normal_rules</strong> to <strong>1</strong> for Tele Sales (Sales team + normal attendance rules). Re-uploading the same device + fingerprint updates the record.</p>
+            <p class="muted">Excel columns: <strong>name, department, fingerprint, device, team, normal_rules, birthday</strong>. Device is F8, F9, or Maadi. Team is optional: leave it empty to link the employee to the department only. Set <strong>normal_rules</strong> to <strong>1</strong> for Tele Sales (Sales team + normal attendance rules). Birthday is optional, as YYYY-MM-DD. Re-uploading the same device + fingerprint updates the record. A file without a birthday column keeps the saved birthday.</p>
             <section class="field">
                 <label for="sheet">Employees file</label>
                 <input id="sheet" name="sheet" type="file" accept=".xlsx,.csv" required>
@@ -182,6 +182,11 @@
                 <p class="muted">Choose a team leader only if this employee belongs to a team. Leave empty to link to the department.</p>
             </section>
             <section class="field">
+                <label for="birthday">Birthday <span class="muted">(optional)</span></label>
+                <input id="birthday" name="birthday" type="date">
+                <p class="muted">Used only to show fireworks on the form and Track page on that day.</p>
+            </section>
+            <section class="field">
                 <label for="leave_days">Annual leave days</label>
                 <input id="leave_days" name="leave_days" type="number" min="0" max="365" step="1"
                        value="{{ default_leave_days }}" required>
@@ -239,6 +244,7 @@
                                 <th>Department</th>
                                 <th>Team</th>
                                 <th>Leave days</th>
+                                <th>Birthday</th>
                                 <th>Rules</th>
                                 <th>Category</th>
                                 <th>Fingerprint</th>
@@ -255,6 +261,7 @@
                                     data-original-department="{% for dept in departments %}{% if dept.label == employee.department %}{{ dept.value }}{% endif %}{% endfor %}"
                                     data-original-team="{{ employee.team or '' }}"
                                     data-original-leave="{{ employee.leave_days }}"
+                                    data-original-birthday="{{ employee.birthday or '' }}"
                                     data-original-rules="{{ '1' if employee.normal_rules else '0' }}"
                                     data-original-fingerprint="{{ employee.fingerprint }}"
                                     data-original-device="{{ employee.device }}"
@@ -287,6 +294,11 @@
                                         <input form="employee-save-form" class="inline-edit leave-days-input" type="number"
                                                name="leave_days" value="{{ employee.leave_days }}"
                                                min="0" max="365" step="1" required aria-label="Leave days">
+                                    </td>
+                                    <td data-label="Birthday">
+                                        <input form="employee-save-form" class="inline-edit" type="date"
+                                               name="birthday" value="{{ employee.birthday or '' }}"
+                                               aria-label="Birthday">
                                     </td>
                                     <td data-label="Rules">
                                         <select form="employee-save-form" name="normal_rules" aria-label="Attendance rules"
@@ -609,6 +621,7 @@
                 department: (row.querySelector('select[name="department"]') || {}).value || '',
                 team: (row.querySelector('select[name="team"]') || {}).value || '',
                 leave: (row.querySelector('input[name="leave_days"]') || {}).value || '',
+                birthday: (row.querySelector('input[name="birthday"]') || {}).value || '',
                 rules: (row.querySelector('select[name="normal_rules"]') || {}).value || '0',
                 fingerprint: (row.querySelector('input[name="fingerprint"]') || {}).value || '',
                 device: (row.querySelector('select[name="device"]') || {}).value || '',
@@ -622,6 +635,7 @@
                 || current.department !== (row.dataset.originalDepartment || '')
                 || current.team !== (row.dataset.originalTeam || '')
                 || String(current.leave) !== String(row.dataset.originalLeave || '')
+                || current.birthday !== (row.dataset.originalBirthday || '')
                 || String(current.rules) !== String(row.dataset.originalRules || '0')
                 || current.fingerprint !== (row.dataset.originalFingerprint || '')
                 || current.device !== (row.dataset.originalDevice || '')

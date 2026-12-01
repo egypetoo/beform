@@ -136,6 +136,7 @@ def init_db() -> None:
         _ensure_employee_branch_manager_column(conn)
         _ensure_employee_job_role_column(conn)
         _ensure_employee_work_mode_column(conn)
+        _ensure_employee_birthday_column(conn)
         _ensure_employee_change_requests_table(conn)
         conn.execute(
             """
@@ -184,6 +185,61 @@ def _ensure_employee_normal_rules_column(conn) -> None:
         conn.execute(
             "ALTER TABLE employees ADD COLUMN normal_rules INTEGER NOT NULL DEFAULT 0"
         )
+
+
+def _ensure_employee_birthday_column(conn) -> None:
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(employees)")}
+    if "birthday" not in columns:
+        conn.execute("ALTER TABLE employees ADD COLUMN birthday TEXT NOT NULL DEFAULT ''")
+
+
+def normalize_birthday(value) -> str:
+    """Return YYYY-MM-DD, or an empty string when the value is blank or not a real past date."""
+    if isinstance(value, datetime):
+        parsed = value
+    else:
+        text = str(value or "").strip()
+        if not text:
+            return ""
+        text = text[:19].strip()
+        parsed = None
+        for fmt in ("%Y-%m-%d", "%Y-%m-%d %H:%M:%S", "%d/%m/%Y", "%d-%m-%Y"):
+            try:
+                parsed = datetime.strptime(text, fmt)
+                break
+            except ValueError:
+                continue
+        if parsed is None:
+            return ""
+    today = datetime.now()
+    if parsed.year < 1940 or parsed.date() > today.date():
+        return ""
+    return parsed.strftime("%Y-%m-%d")
+
+
+def birthday_error(value) -> str:
+    text = str(value or "").strip()
+    if not text:
+        return ""
+    if not normalize_birthday(text):
+        return "Enter a real birthday, or leave it empty."
+    return ""
+
+
+def birthday_is_today(value, today: datetime | None = None) -> bool:
+    day = normalize_birthday(value)
+    if not day:
+        return False
+    born = datetime.strptime(day, "%Y-%m-%d")
+    today = today or datetime.now()
+    if born.month == today.month and born.day == today.day:
+        return True
+    if born.month == 2 and born.day == 29 and today.month == 2 and today.day == 28:
+        try:
+            datetime(today.year, 2, 29)
+        except ValueError:
+            return True
+    return False
 
 
 def _ensure_employee_branch_manager_column(conn) -> None:
@@ -1632,6 +1688,7 @@ def _row_to_employee(row) -> dict:
         "has_pin": bool(row["pin_hash"]) if "pin_hash" in keys else False,
         "branch_manager": bool(int(row["branch_manager"] or 0)) if "branch_manager" in keys else False,
         "job_role": (row["job_role"] or "") if "job_role" in keys else "",
+        "birthday": (row["birthday"] or "") if "birthday" in keys else "",
         "work_mode": normalize_work_mode(row["work_mode"]) if "work_mode" in keys else WORK_MODE_OFFICE,
         "work_remote": normalize_work_mode(row["work_mode"] if "work_mode" in keys else "") == WORK_MODE_REMOTE,
         "active": bool(row["active"]),
@@ -1843,6 +1900,7 @@ def create_employee(
     leave_days=None,
     normal_rules=False,
     work_mode: str = WORK_MODE_OFFICE,
+    birthday: str = "",
 ) -> dict:
     name = name.strip()
     department = department.strip()
@@ -1854,6 +1912,7 @@ def create_employee(
     team = normalize_employee_team(department, team)
     leave_days = normalize_leave_days(leave_days if leave_days is not None else DEFAULT_LEAVE_DAYS)
     normal_rules = normalize_normal_rules(normal_rules) and department_allows_normal_rules(department)
+    birthday = normalize_birthday(birthday)
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     init_db()
     with DB_LOCK:
@@ -1863,11 +1922,22 @@ def create_employee(
                 """
                 INSERT INTO employees (
                     name, department, fingerprint, device, team, leave_days, normal_rules,
-                    work_mode, active, created_at
+                    work_mode, birthday, active, created_at
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
                 """,
-                (name, department, fingerprint, device, team, leave_days, int(normal_rules), work_mode, now),
+                (
+                    name,
+                    department,
+                    fingerprint,
+                    device,
+                    team,
+                    leave_days,
+                    int(normal_rules),
+                    work_mode,
+                    birthday,
+                    now,
+                ),
             )
             conn.commit()
             employee_id = cursor.lastrowid
@@ -1886,6 +1956,7 @@ def create_employee(
         "normal_rules": normal_rules,
         "work_mode": work_mode,
         "work_remote": work_mode == WORK_MODE_REMOTE,
+        "birthday": birthday,
     }
 
 
@@ -1899,6 +1970,7 @@ def update_employee(
     leave_days=None,
     normal_rules=False,
     work_mode: str = WORK_MODE_OFFICE,
+    birthday: str | None = None,
 ) -> bool:
     name = name.strip()
     department = department.strip()
@@ -1910,29 +1982,52 @@ def update_employee(
     team = normalize_employee_team(department, team)
     leave_days = normalize_leave_days(leave_days if leave_days is not None else DEFAULT_LEAVE_DAYS)
     normal_rules = normalize_normal_rules(normal_rules) and department_allows_normal_rules(department)
+    birthday_value = None if birthday is None else normalize_birthday(birthday)
     init_db()
     with DB_LOCK:
         conn = db()
         try:
-            cursor = conn.execute(
-                """
-                UPDATE employees
-                SET name = ?, department = ?, fingerprint = ?, device = ?, team = ?,
-                    leave_days = ?, normal_rules = ?, work_mode = ?
-                WHERE id = ?
-                """,
-                (
-                    name,
-                    department,
-                    fingerprint,
-                    device,
-                    team,
-                    leave_days,
-                    int(normal_rules),
-                    work_mode,
-                    employee_id,
-                ),
-            )
+            if birthday_value is None:
+                cursor = conn.execute(
+                    """
+                    UPDATE employees
+                    SET name = ?, department = ?, fingerprint = ?, device = ?, team = ?,
+                        leave_days = ?, normal_rules = ?, work_mode = ?
+                    WHERE id = ?
+                    """,
+                    (
+                        name,
+                        department,
+                        fingerprint,
+                        device,
+                        team,
+                        leave_days,
+                        int(normal_rules),
+                        work_mode,
+                        employee_id,
+                    ),
+                )
+            else:
+                cursor = conn.execute(
+                    """
+                    UPDATE employees
+                    SET name = ?, department = ?, fingerprint = ?, device = ?, team = ?,
+                        leave_days = ?, normal_rules = ?, work_mode = ?, birthday = ?
+                    WHERE id = ?
+                    """,
+                    (
+                        name,
+                        department,
+                        fingerprint,
+                        device,
+                        team,
+                        leave_days,
+                        int(normal_rules),
+                        work_mode,
+                        birthday_value,
+                        employee_id,
+                    ),
+                )
             conn.commit()
             updated = cursor.rowcount > 0
         except sqlite3.IntegrityError as exc:
@@ -2000,6 +2095,17 @@ def import_employees(rows: list, departments: set) -> tuple[dict, list]:
             canonical = next((item for item in departments if item.lower() == department.lower()), "")
             department = canonical or department
         team = normalize_employee_team(department, team)
+        birthday_key = next(
+            (key for key in ("birthday", "date of birth", "date_of_birth", "dob") if key in row),
+            "",
+        )
+        birthday = None
+        if birthday_key:
+            birthday_raw = row.get(birthday_key) or ""
+            if birthday_raw and not normalize_birthday(birthday_raw):
+                errors.append(f"Row {index}: enter a real birthday as YYYY-MM-DD, or leave it empty.")
+                continue
+            birthday = normalize_birthday(birthday_raw)
         if not department_allows_normal_rules(department):
             normal_rules = False
         key = (device, fingerprint)
@@ -2030,22 +2136,33 @@ def import_employees(rows: list, departments: set) -> tuple[dict, list]:
         with DB_LOCK:
             conn = db()
             if existing:
-                conn.execute(
-                    """
-                    UPDATE employees
-                    SET name = ?, department = ?, team = ?, normal_rules = ?, active = 1
-                    WHERE id = ?
-                    """,
-                    (name.strip(), department.strip(), team, int(normal_rules), existing["id"]),
-                )
+                if birthday is None:
+                    conn.execute(
+                        """
+                        UPDATE employees
+                        SET name = ?, department = ?, team = ?, normal_rules = ?, active = 1
+                        WHERE id = ?
+                        """,
+                        (name.strip(), department.strip(), team, int(normal_rules), existing["id"]),
+                    )
+                else:
+                    conn.execute(
+                        """
+                        UPDATE employees
+                        SET name = ?, department = ?, team = ?, normal_rules = ?, birthday = ?, active = 1
+                        WHERE id = ?
+                        """,
+                        (name.strip(), department.strip(), team, int(normal_rules), birthday, existing["id"]),
+                    )
                 created["updated"] += 1
             else:
                 conn.execute(
                     """
                     INSERT INTO employees (
-                        name, department, fingerprint, device, team, leave_days, normal_rules, active, created_at
+                        name, department, fingerprint, device, team, leave_days, normal_rules,
+                        birthday, active, created_at
                     )
-                    VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
                     """,
                     (
                         name.strip(),
@@ -2055,6 +2172,7 @@ def import_employees(rows: list, departments: set) -> tuple[dict, list]:
                         team,
                         DEFAULT_LEAVE_DAYS,
                         int(normal_rules),
+                        birthday or "",
                         now,
                     ),
                 )
