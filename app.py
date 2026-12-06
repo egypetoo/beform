@@ -770,14 +770,23 @@ def kpi_month_label_for(cycle_start: str) -> str:
 
 
 def kpi_cycles(count: int = 8) -> list:
-    """Same underlying payroll cycle keys as payroll_cycles, month labels for KPI UI."""
-    return [
-        {
-            **item,
-            "label": kpi_month_label_for(item["start"]),
-        }
-        for item in payroll_cycles(count)
-    ]
+    """Closed payroll cycles only, with calendar-month labels for the KPI UI.
+
+    The cycle that is still open (today is on or before its 25th) is omitted,
+    so the newest month is the one being evaluated. On 6 Dec that is November,
+    and December stays hidden until 26 Dec.
+    """
+    today = datetime.now().date()
+    closed = []
+    for item in payroll_cycles(count + 1):
+        try:
+            end = datetime.strptime(item["end"], "%Y-%m-%d").date()
+        except ValueError:
+            continue
+        if end >= today:
+            continue
+        closed.append({**item, "label": kpi_month_label_for(item["start"])})
+    return closed[:count]
 
 
 def kpi_history_for_employee(employee: dict | None) -> list:
@@ -5189,7 +5198,8 @@ def kpi_admin():
         return redirect(url_for("dashboard"))
     cycles = kpi_cycles()
     cycle_starts = {item["start"] for item in cycles}
-    cycle_param = (request.form.get("cycle_start") or request.args.get("cycle") or current_cycle_value()).strip()
+    default_cycle = cycles[0]["start"] if cycles else current_cycle_value()
+    cycle_param = (request.form.get("cycle_start") or request.args.get("cycle") or default_cycle).strip()
     history_bulk = cycle_param == KPI_HISTORY_BULK_VALUE
     if history_bulk:
         cycle_start = KPI_HISTORY_BULK_VALUE
@@ -5199,7 +5209,7 @@ def kpi_admin():
     else:
         cycle_start = cycle_param[:10]
         if cycle_start not in cycle_starts:
-            cycle_start = current_cycle_value()
+            cycle_start = default_cycle
         eval_cycle = cycle_start
         target_cycles = [cycle_start]
         cycle_label = kpi_month_label_for(cycle_start)
@@ -5566,15 +5576,17 @@ def kpi_export():
     if not can_manage_kpi(manager):
         flash("KPI evaluation is not enabled for your department yet.", "error")
         return redirect(url_for("dashboard"))
-    cycle_param = (request.args.get("cycle") or current_cycle_value()).strip()
+    cycles = kpi_cycles()
+    default_cycle = cycles[0]["start"] if cycles else current_cycle_value()
+    cycle_param = (request.args.get("cycle") or default_cycle).strip()
     history_bulk = cycle_param == KPI_HISTORY_BULK_VALUE
     if history_bulk:
         cycle_start = KPI_HISTORY_BULK_CYCLES[-1]
         export_name = "history-bulk"
     else:
         cycle_start = cycle_param[:10]
-        if cycle_start not in {item["start"] for item in kpi_cycles()}:
-            cycle_start = current_cycle_value()
+        if cycle_start not in {item["start"] for item in cycles}:
+            cycle_start = default_cycle
         export_name = cycle_start
     dept_filter, team_filter = kpi_request_filters(manager)
     employees = kpi_employees_for(manager, cycle_start)

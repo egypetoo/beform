@@ -151,6 +151,7 @@ def init_db() -> None:
         )
         _clear_general_kpi_since_role_criteria(conn)
         _migrate_kpi_scores_to_five_point(conn)
+        _migrate_kpi_november_2026_to_october(conn)
         conn.commit()
         now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         for value, label in SEED_DEPARTMENTS:
@@ -827,6 +828,43 @@ def _ensure_kpi_evaluations_table(conn) -> None:
         conn.execute("ALTER TABLE kpi_evaluations ADD COLUMN approved_by TEXT NOT NULL DEFAULT ''")
     if "approved_at" not in columns:
         conn.execute("ALTER TABLE kpi_evaluations ADD COLUMN approved_at TEXT NOT NULL DEFAULT ''")
+
+
+def _migrate_kpi_november_2026_to_october(conn) -> None:
+    """Move scores saved on the November 2026 cycle onto October 2026. Runs once.
+
+    Month names follow the cycle close date: 2026-10-26 is November, 2026-09-26 is October.
+    Scores entered after this runs stay on November.
+    """
+    source = "2026-10-26"
+    target = "2026-09-26"
+    marked = conn.execute(
+        "INSERT OR IGNORE INTO app_settings (key, value) VALUES ('kpi_nov_2026_moved_to_oct', ?)",
+        (datetime.now().strftime("%Y-%m-%d %H:%M:%S"),),
+    )
+    if not marked.rowcount:
+        return
+    conn.execute(
+        """
+        DELETE FROM kpi_evaluations
+        WHERE cycle_start = ?
+          AND EXISTS (
+            SELECT 1 FROM kpi_evaluations AS src
+            WHERE src.cycle_start = ?
+              AND src.device = kpi_evaluations.device
+              AND src.fingerprint = kpi_evaluations.fingerprint
+          )
+        """,
+        (target, source),
+    )
+    moved = conn.execute(
+        "UPDATE kpi_evaluations SET cycle_start = ? WHERE cycle_start = ?",
+        (target, source),
+    ).rowcount
+    conn.execute(
+        "UPDATE app_settings SET value = ? WHERE key = 'kpi_nov_2026_moved_to_oct'",
+        (f"{datetime.now().strftime('%Y-%m-%d %H:%M:%S')} moved={moved}",),
+    )
 
 
 def _migrate_kpi_scores_to_five_point(conn) -> None:
