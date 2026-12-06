@@ -668,7 +668,7 @@ button:disabled {
 }
 
 .employee-filter-bar {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
     margin: 12px 0 16px;
 }
 
@@ -687,7 +687,8 @@ button:disabled {
 }
 
 .filter-date input,
-.filter-date input[type="date"] {
+.filter-date input[type="date"],
+.filter-date select {
     width: 100%;
     min-width: 0;
     max-width: 100%;
