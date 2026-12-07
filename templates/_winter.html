@@ -1,5 +1,5 @@
 <div class="snow" aria-hidden="true">
-    {% for i in range(64) %}
-        <span class="snow__flake" style="--i: {{ i }}"></span>
+    {% for i in range(150) %}
+        <span class="snow__flake" style="--i: {{ i }}; --x: {{ (i * 37) % 100 }}; --d: {{ (i * 19) % 90 }}"></span>
     {% endfor %}
 </div>
