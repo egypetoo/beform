@@ -1567,16 +1567,16 @@ body.season-winter .date-badge {
 .snow__flake {
     position: absolute;
     top: -8%;
-    left: calc((var(--i) * 4.55%) + 1%);
+    left: calc((var(--i) * 1.56%) + 0.4%);
     width: 5px;
     height: 5px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.9);
-    box-shadow: 0 0 6px rgba(210, 230, 255, 0.65);
-    opacity: 0.8;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 0 6px rgba(210, 230, 255, 0.7);
+    opacity: 0.85;
     animation: snow-fall linear infinite;
-    animation-duration: calc(8.5s + (var(--i) * 0.55s));
-    animation-delay: calc(var(--i) * -0.85s);
+    animation-duration: calc(7.2s + (var(--i) * 0.22s));
+    animation-delay: calc(var(--i) * -0.42s);
 }
 
 html[data-theme="light"] .snow__flake {
@@ -1591,28 +1591,31 @@ html[data-theme="light"] .snow__flake {
 }
 
 .snow__flake:nth-child(4n) {
-    width: 8px;
-    height: 8px;
+    width: 9px;
+    height: 9px;
     opacity: 0.95;
 }
 
-.snow__flake:nth-child(5n) {
+.snow__flake:nth-child(5n),
+.snow__flake:nth-child(7n) {
     width: 0;
     height: 0;
     background: transparent;
     box-shadow: none;
-    opacity: 0.72;
+    opacity: 0.82;
 }
 
-.snow__flake:nth-child(5n)::before {
+.snow__flake:nth-child(5n)::before,
+.snow__flake:nth-child(7n)::before {
     content: "❄";
     display: block;
-    font-size: calc(12px + (var(--i) * 0.35px));
+    font-size: calc(13px + (var(--i) * 0.28px));
     line-height: 1;
     color: #eef6ff;
 }
 
-html[data-theme="light"] .snow__flake:nth-child(5n)::before {
+html[data-theme="light"] .snow__flake:nth-child(5n)::before,
+html[data-theme="light"] .snow__flake:nth-child(7n)::before {
     color: #7ea4cc;
 }
 
