@@ -1,3 +1,12 @@
+<div class="lightning" aria-hidden="true">
+    <span class="lightning__flash"></span>
+    <svg class="lightning__bolt lightning__bolt--a" viewBox="0 0 64 180" fill="none">
+        <polyline points="34,2 16,74 34,74 12,178" />
+    </svg>
+    <svg class="lightning__bolt lightning__bolt--b" viewBox="0 0 64 160" fill="none">
+        <polyline points="30,2 46,58 28,58 50,158" />
+    </svg>
+</div>
 <div class="snow" aria-hidden="true">
     {% for i in range(70) %}
         <span class="snow__flake" style="--i: {{ i }}; --x: {{ (i * 37) % 100 }}; --d: {{ (i * 19) % 90 }}"></span>

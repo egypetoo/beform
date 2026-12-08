@@ -1556,6 +1556,84 @@ body.season-winter .date-badge {
     background: linear-gradient(180deg, rgba(186, 220, 255, 0.16), rgba(245, 130, 32, 0.08));
 }
 
+.lightning {
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.lightning__flash {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse at 22% 0%, rgba(214, 232, 255, 0.7), transparent 46%),
+        radial-gradient(ellipse at 78% 0%, rgba(186, 214, 255, 0.28), transparent 42%);
+    opacity: 0;
+    animation: lightning-flash 16s ease-in-out infinite;
+}
+
+.lightning__bolt {
+    position: absolute;
+    top: -2%;
+    width: 54px;
+    height: 150px;
+    opacity: 0;
+    filter: drop-shadow(0 0 8px rgba(190, 220, 255, 0.85));
+}
+
+.lightning__bolt polyline {
+    stroke: #f4f8ff;
+    stroke-width: 3;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.lightning__bolt--a {
+    left: 14%;
+    animation: lightning-bolt 16s linear infinite;
+}
+
+.lightning__bolt--b {
+    right: 16%;
+    left: auto;
+    width: 42px;
+    height: 120px;
+    animation: lightning-bolt 23s linear infinite;
+    animation-delay: -9s;
+}
+
+html[data-theme="light"] .lightning__flash {
+    background:
+        radial-gradient(ellipse at 22% 0%, rgba(150, 186, 230, 0.55), transparent 48%),
+        radial-gradient(ellipse at 78% 0%, rgba(170, 198, 230, 0.22), transparent 42%);
+}
+
+html[data-theme="light"] .lightning__bolt polyline {
+    stroke: #4d7eae;
+}
+
+html[data-theme="light"] .lightning__bolt {
+    filter: drop-shadow(0 0 6px rgba(90, 130, 175, 0.45));
+}
+
+@keyframes lightning-flash {
+    0%, 78%, 86%, 100% { opacity: 0; }
+    79% { opacity: 0.34; }
+    80% { opacity: 0.05; }
+    81.2% { opacity: 0.22; }
+    82.6% { opacity: 0; }
+}
+
+@keyframes lightning-bolt {
+    0%, 78%, 86%, 100% { opacity: 0; }
+    79% { opacity: 0.95; }
+    80.1% { opacity: 0.15; }
+    81.3% { opacity: 0.8; }
+    82.8% { opacity: 0; }
+}
+
 .snow {
     position: fixed;
     inset: 0;
@@ -1639,7 +1717,8 @@ html[data-theme="light"] .snow__flake:nth-child(2n)::before {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .snow {
+    .snow,
+    .lightning {
         display: none;
     }
 }
