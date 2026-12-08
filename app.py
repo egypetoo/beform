@@ -363,6 +363,17 @@ def _equal_weight_web(labels: list) -> list:
     return _kpi_criteria_list(items)
 
 
+# Same rubric for every Content Writer level. Weights sum to 1.
+_CONTENT_WRITER_KPI = [
+    ("Productivity", "عدد المقالات المنجزة، وحجم العمل، وتحقيق التارجت الشهري", 0.25),
+    ("Content Quality", "جودة اللغة، وسلامة المعلومات، ووضوح المحتوى، والأصالة، وترابط الأفكار", 0.25),
+    ("SEO Compliance", "توزيع الكلمات المفتاحية، واستخدام H1 و H2 و H3، وتطبيق قواعد SEO، وتحقيق Search Intent", 0.20),
+    ("Time Management", "الالتزام بمواعيد التسليم، وإنجاز المهام في الوقت المحدد، وسرعة التعامل مع التعديلات", 0.15),
+    ("Research & Creativity", "دقة البحث، وتحليل المنافسين، وتقديم أفكار مميزة، والقدرة على كتابة محتوى غير تقليدي", 0.10),
+    ("Development & Collaboration", "الاستفادة من الملاحظات، وتطور مستوى الكتابة، والتعاون مع الفريق، والاستجابة للتوجيهات", 0.05),
+]
+
+
 # Keyed by job role; "" is the original general set (legacy equal-weight web criteria).
 KPI_CRITERIA = _equal_weight_web([
     ("Attendance time", "مواعيد الحضور"),
@@ -550,6 +561,11 @@ KPI_CRITERIA_SETS = {
         ("SEO Fundamentals Understanding", "فهم أساسيات السيو", 0.20),
         ("Attendance, Commitment & Attitude", "الحضور والالتزام والسلوك", 0.20),
     ]),
+    "Content Writer · Team Leader": _kpi_criteria_list(_CONTENT_WRITER_KPI),
+    "Content Writer · Senior": _kpi_criteria_list(_CONTENT_WRITER_KPI),
+    "Content Writer · Mid-Level": _kpi_criteria_list(_CONTENT_WRITER_KPI),
+    "Content Writer · Junior": _kpi_criteria_list(_CONTENT_WRITER_KPI),
+    "Content Writer · Trainee": _kpi_criteria_list(_CONTENT_WRITER_KPI),
     "WordPress · Team Leader": _kpi_criteria_list([
         ("Leadership, Team Management & Development", "القيادة وإدارة وتطوير الفريق", 0.20),
         ("WordPress Delivery Standards & Planning", "معايير التسليم وتخطيط مشاريع ووردبريس", 0.15),

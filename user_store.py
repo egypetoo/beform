@@ -301,8 +301,10 @@ _SOCIAL_KPI_ROLES = [
 
 _SEO_GOOGLE_LEVELS = ["Team Leader", "Senior", "Mid-Level", "Junior", "Trainee"]
 _SEO_LEVELS = ["Team Leader", "Senior", "Mid-Level", "Specialist", "Junior", "Trainee"]
+_CONTENT_WRITER_LEVELS = ["Team Leader", "Senior", "Mid-Level", "Junior", "Trainee"]
 _SEO_GOOGLE_ROLES = (
     [f"SEO · {level}" for level in _SEO_LEVELS]
+    + [f"Content Writer · {level}" for level in _CONTENT_WRITER_LEVELS]
     + [
         f"{track} · {level}"
         for track in ("Google", "WordPress", "Account Manager")
