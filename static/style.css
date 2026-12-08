@@ -1571,37 +1571,45 @@ body.season-winter .date-badge {
         radial-gradient(ellipse at 22% 0%, rgba(214, 232, 255, 0.7), transparent 46%),
         radial-gradient(ellipse at 78% 0%, rgba(186, 214, 255, 0.28), transparent 42%);
     opacity: 0;
-    animation: lightning-flash 16s ease-in-out infinite;
+    animation: lightning-flash 9s ease-in-out infinite;
 }
 
 .lightning__bolt {
     position: absolute;
     top: -2%;
-    width: 54px;
-    height: 150px;
+    width: 64px;
+    height: 210px;
     opacity: 0;
-    filter: drop-shadow(0 0 8px rgba(190, 220, 255, 0.85));
+    filter: drop-shadow(0 0 10px rgba(190, 220, 255, 0.95));
 }
 
 .lightning__bolt polyline {
     stroke: #f4f8ff;
-    stroke-width: 3;
+    stroke-width: 4;
     stroke-linejoin: round;
     stroke-linecap: round;
 }
 
 .lightning__bolt--a {
-    left: 14%;
-    animation: lightning-bolt 16s linear infinite;
+    left: 8%;
+    animation: lightning-bolt 9s linear infinite;
 }
 
 .lightning__bolt--b {
-    right: 16%;
+    right: 8%;
     left: auto;
-    width: 42px;
-    height: 120px;
-    animation: lightning-bolt 23s linear infinite;
-    animation-delay: -9s;
+    width: 52px;
+    height: 180px;
+    animation: lightning-bolt 12s linear infinite;
+    animation-delay: -4s;
+}
+
+.lightning__bolt--c {
+    left: 46%;
+    width: 46px;
+    height: 160px;
+    animation: lightning-bolt 15s linear infinite;
+    animation-delay: -8s;
 }
 
 html[data-theme="light"] .lightning__flash {
@@ -1619,19 +1627,19 @@ html[data-theme="light"] .lightning__bolt {
 }
 
 @keyframes lightning-flash {
-    0%, 78%, 86%, 100% { opacity: 0; }
-    79% { opacity: 0.34; }
-    80% { opacity: 0.05; }
-    81.2% { opacity: 0.22; }
-    82.6% { opacity: 0; }
+    0%, 70%, 82%, 100% { opacity: 0; }
+    71% { opacity: 0.5; }
+    72.2% { opacity: 0.08; }
+    73.6% { opacity: 0.36; }
+    75.2% { opacity: 0; }
 }
 
 @keyframes lightning-bolt {
-    0%, 78%, 86%, 100% { opacity: 0; }
-    79% { opacity: 0.95; }
-    80.1% { opacity: 0.15; }
-    81.3% { opacity: 0.8; }
-    82.8% { opacity: 0; }
+    0%, 70%, 82%, 100% { opacity: 0; }
+    71% { opacity: 1; }
+    72.3% { opacity: 0.2; }
+    73.8% { opacity: 0.9; }
+    75.6% { opacity: 0; }
 }
 
 .snow {
