@@ -119,30 +119,59 @@
         return names.slice(0, -1).join(", ") + ", and " + names[names.length - 1];
     }
 
-    function birthdayNotice(name, birthdayToday, colleagues) {
-        const others = (colleagues || []).map(function (item) {
+    function namesOf(group) {
+        return (group || []).map(function (item) {
             return String(item || "").trim();
         }).filter(Boolean);
-        if (birthdayToday && others.length === 1) {
-            return "Happy Birthday, " + name + ". " + others[0] + " also has a birthday today.";
+    }
+
+    function birthdayNotice(name, when, company) {
+        const groups = company || {};
+        const today = namesOf(groups.today);
+        const tomorrow = namesOf(groups.tomorrow);
+        const yesterday = namesOf(groups.yesterday);
+        const parts = [];
+        if (when === "today") {
+            if (today.length === 1) {
+                parts.push("Happy Birthday, " + name + ". " + today[0] + " also has a birthday today");
+            } else if (today.length > 1) {
+                parts.push("Happy Birthday, " + name + ". " + joinNames(today) + " also have birthdays today");
+            } else {
+                parts.push("Happy Birthday, " + name);
+            }
+        } else if (today.length) {
+            parts.push("Happy Birthday, " + joinNames(today));
         }
-        if (birthdayToday && others.length > 1) {
-            return "Happy Birthday, " + name + ". " + joinNames(others) + " also have birthdays today.";
-        }
-        if (birthdayToday) return "Happy Birthday, " + name;
-        if (others.length === 1) return "Today is " + others[0] + "'s birthday";
-        if (others.length > 1) return "Birthdays in your department today: " + joinNames(others);
-        return "";
+        if (when === "tomorrow") parts.push("Your birthday is tomorrow, " + name);
+        if (tomorrow.length === 1) parts.push("Tomorrow is " + tomorrow[0] + "'s birthday");
+        else if (tomorrow.length > 1) parts.push("Birthdays tomorrow: " + joinNames(tomorrow));
+        if (when === "yesterday") parts.push("Yesterday was your birthday, " + name);
+        if (yesterday.length === 1) parts.push("Yesterday was " + yesterday[0] + "'s birthday");
+        else if (yesterday.length > 1) parts.push("Birthdays yesterday: " + joinNames(yesterday));
+        return parts.join(". ");
+    }
+
+    function fireworksKey() {
+        const now = new Date();
+        const month = String(now.getMonth() + 1).padStart(2, "0");
+        const day = String(now.getDate()).padStart(2, "0");
+        return "be-birthday-fx-" + now.getFullYear() + "-" + month + "-" + day;
     }
 
     window.showDepartmentBirthdays = function (info) {
         const name = String((info && info.name) || "").trim();
-        const notice = birthdayNotice(name, !!(info && info.birthdayToday), info && info.colleagues);
+        const when = String((info && info.birthdayWhen) || (info && info.birthdayToday ? "today" : "") || "");
+        const company = (info && info.company) || {};
+        if (!(company.today || company.tomorrow || company.yesterday) && info && info.colleagues) {
+            company.today = info.colleagues;
+        }
+        const notice = birthdayNotice(name, when, company);
+        const celebrate = when === "today" || namesOf(company.today).length > 0;
         if (!notice) {
             window.hideBirthdayFireworks();
             return "";
         }
-        window.showBirthdayFireworks(notice);
+        window.showBirthdayFireworks(notice, celebrate);
         return notice;
     };
 
@@ -167,13 +196,24 @@
         }
     }
 
-    window.showBirthdayFireworks = function (name) {
+    window.showBirthdayFireworks = function (name, celebrate) {
         const label = String(name || "").trim();
         if (!label || activeName === label) return;
         activeName = label;
         showBirthdayMessage(label);
+        if (!celebrate) return;
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (reduce) return;
+        let seen = false;
+        try {
+            seen = sessionStorage.getItem(fireworksKey()) === "1";
+        } catch (err) {
+            seen = false;
+        }
+        if (seen) return;
+        try {
+            sessionStorage.setItem(fireworksKey(), "1");
+        } catch (err) {}
         resize();
         canvas.hidden = false;
         particles = [];

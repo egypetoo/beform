@@ -1481,13 +1481,6 @@ def employees_for_fingerprint_lookup(fingerprint: str) -> list:
         for item in all_departments(active_only=True)
     }
     people = [employee for employee in user_store.list_employees() if employee.get("active", True)]
-    celebrants: dict[str, list[tuple[int, str]]] = {}
-    for employee in people:
-        if not user_store.birthday_is_today(employee.get("birthday") or ""):
-            continue
-        department_key = (employee.get("department") or "").strip().lower()
-        if department_key:
-            celebrants.setdefault(department_key, []).append((employee["id"], employee["name"]))
     rows = []
     for employee in people:
         if user_store.normalize_fingerprint_id(employee.get("fingerprint")) != fp:
@@ -1495,15 +1488,7 @@ def employees_for_fingerprint_lookup(fingerprint: str) -> list:
         department_value = labels_to_value.get((employee.get("department") or "").strip().lower(), "")
         if not department_value:
             continue
-        department_key = (employee.get("department") or "").strip().lower()
-        colleague_birthdays = sorted(
-            (
-                name
-                for person_id, name in celebrants.get(department_key, [])
-                if person_id != employee["id"]
-            ),
-            key=str.lower,
-        )
+        when = user_store.birthday_when(employee.get("birthday") or "")
         rows.append({
             "fingerprint": employee["fingerprint"],
             "name": employee["name"],
@@ -1511,8 +1496,9 @@ def employees_for_fingerprint_lookup(fingerprint: str) -> list:
             "team": employee.get("team") or "",
             "device": employee.get("device") or "",
             "normal_rules": bool(employee.get("normal_rules")),
-            "birthday_today": user_store.birthday_is_today(employee.get("birthday") or ""),
-            "colleague_birthdays": colleague_birthdays,
+            "birthday_today": when == "today",
+            "birthday_when": when,
+            "company_birthdays": user_store.company_birthday_names(employee.get("id")),
         })
     return rows
 
@@ -2148,11 +2134,9 @@ def employee_identity(employee: dict | None) -> dict | None:
         "team": employee.get("team") or "",
         "device": employee.get("device") or "",
         "normal_rules": bool(employee.get("normal_rules")),
-        "birthday_today": user_store.birthday_is_today(employee.get("birthday") or ""),
-        "colleague_birthdays": user_store.colleague_birthday_names(
-            employee.get("department") or "",
-            employee.get("id"),
-        ),
+        "birthday_today": user_store.birthday_when(employee.get("birthday") or "") == "today",
+        "birthday_when": user_store.birthday_when(employee.get("birthday") or ""),
+        "company_birthdays": user_store.company_birthday_names(employee.get("id")),
     }
 
 

@@ -227,39 +227,57 @@ def birthday_error(value) -> str:
     return ""
 
 
-def birthday_is_today(value, today: datetime | None = None) -> bool:
+def _observed_birthday(month: int, day: int, year: int) -> datetime:
+    if month == 2 and day == 29:
+        try:
+            return datetime(year, 2, 29)
+        except ValueError:
+            return datetime(year, 2, 28)
+    return datetime(year, month, day)
+
+
+def birthday_offset(value, today: datetime | None = None) -> int | None:
+    """-1 yesterday, 0 today, 1 tomorrow, or None outside that window."""
     day = normalize_birthday(value)
     if not day:
-        return False
+        return None
     born = datetime.strptime(day, "%Y-%m-%d")
-    today = today or datetime.now()
-    if born.month == today.month and born.day == today.day:
-        return True
-    if born.month == 2 and born.day == 29 and today.month == 2 and today.day == 28:
-        try:
-            datetime(today.year, 2, 29)
-        except ValueError:
-            return True
-    return False
+    current = (today or datetime.now()).date()
+    for year in (current.year - 1, current.year, current.year + 1):
+        observed = _observed_birthday(born.month, born.day, year).date()
+        delta = (observed - current).days
+        if delta in (-1, 0, 1):
+            return delta
+    return None
 
 
-def colleague_birthday_names(department: str, exclude_id: int | None = None) -> list[str]:
-    """Names of active coworkers in the same department whose birthday is today."""
-    key = (department or "").strip().lower()
-    if not key:
-        return []
-    names = []
+def birthday_when(value, today: datetime | None = None) -> str:
+    offset = birthday_offset(value, today)
+    if offset is None:
+        return ""
+    return {-1: "yesterday", 0: "today", 1: "tomorrow"}[offset]
+
+
+def birthday_is_today(value, today: datetime | None = None) -> bool:
+    return birthday_offset(value, today) == 0
+
+
+def company_birthday_names(exclude_id: int | None = None, today: datetime | None = None) -> dict[str, list[str]]:
+    """Active employee names with a birthday yesterday, today, or tomorrow."""
+    groups = {"yesterday": [], "today": [], "tomorrow": []}
+    labels = {-1: "yesterday", 0: "today", 1: "tomorrow"}
     for person in list_employees():
         if not person.get("active", True):
             continue
         if exclude_id is not None and person.get("id") == exclude_id:
             continue
-        if (person.get("department") or "").strip().lower() != key:
+        offset = birthday_offset(person.get("birthday") or "", today)
+        if offset not in labels:
             continue
-        if birthday_is_today(person.get("birthday") or ""):
-            names.append(person["name"])
-    names.sort(key=str.lower)
-    return names
+        groups[labels[offset]].append(person["name"])
+    for names in groups.values():
+        names.sort(key=str.lower)
+    return groups
 
 
 def _ensure_employee_branch_manager_column(conn) -> None:

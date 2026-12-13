@@ -508,7 +508,8 @@
                     ? window.showDepartmentBirthdays({
                         name: rows[0].name,
                         birthdayToday: !!rows[0].birthday_today,
-                        colleagues: rows[0].colleague_birthdays || [],
+                        birthdayWhen: rows[0].birthday_when || "",
+                        company: rows[0].company_birthdays || {},
                     })
                     : '';
                 if (nameHint) {
@@ -584,12 +585,13 @@
     </script>
     {% endif %}
     {% include "_turnstile_js.html" %}
-    {% if employee_identity and (employee_identity.birthday_today or employee_identity.colleague_birthdays) %}
+    {% if employee_identity and (employee_identity.birthday_when or employee_identity.company_birthdays.today or employee_identity.company_birthdays.tomorrow or employee_identity.company_birthdays.yesterday) %}
         <script>
             window.showDepartmentBirthdays({
                 name: {{ employee_identity.name | tojson }},
                 birthdayToday: {{ employee_identity.birthday_today | tojson }},
-                colleagues: {{ employee_identity.colleague_birthdays | tojson }},
+                birthdayWhen: {{ employee_identity.birthday_when | tojson }},
+                company: {{ employee_identity.company_birthdays | tojson }},
             });
         </script>
     {% endif %}
