@@ -1907,11 +1907,13 @@ html[data-season="autumn"] .leaves {
 .summer__mote:nth-child(4n) { width: 8px; height: 8px; }
 
 .leaves__leaf {
-    width: 34px;
-    height: 44px;
+    width: 22px;
+    height: 28px;
     color: #e07a2f;
-    filter: drop-shadow(0 3px 3px rgba(70, 28, 0, 0.28));
+    opacity: 0.82;
+    filter: drop-shadow(0 2px 2px rgba(70, 28, 0, 0.22));
     animation-name: leaf-fall;
+    animation-duration: calc(16s + (var(--i) * 1.4s));
 }
 
 .leaves__shape {
@@ -1925,8 +1927,8 @@ html[data-season="autumn"] .leaves {
 .leaves__simple { display: none; }
 
 .leaves__leaf:nth-child(3n) {
-    width: 22px;
-    height: 30px;
+    width: 16px;
+    height: 22px;
     color: #d4a017;
 }
 
@@ -1934,8 +1936,8 @@ html[data-season="autumn"] .leaves {
 .leaves__leaf:nth-child(3n) .leaves__simple { display: block; }
 
 .leaves__leaf:nth-child(4n) {
-    width: 42px;
-    height: 54px;
+    width: 26px;
+    height: 34px;
     color: #c2410c;
 }
 
@@ -1982,19 +1984,15 @@ html[data-theme="light"] .summer__mote {
 }
 
 @keyframes leaf-fall {
-    0% { transform: translate3d(0, -16vh, 0) rotate(-20deg); }
-    20% { transform: translate3d(36px, 12vh, 0) rotate(16deg); }
-    45% { transform: translate3d(-18px, 40vh, 0) rotate(-24deg); }
-    70% { transform: translate3d(28px, 68vh, 0) rotate(18deg); }
-    100% { transform: translate3d(-12px, 116vh, 0) rotate(-12deg); }
+    0% { transform: translate3d(0, -16vh, 0) rotate(-12deg); }
+    50% { transform: translate3d(18px, 48vh, 0) rotate(10deg); }
+    100% { transform: translate3d(-10px, 116vh, 0) rotate(-8deg); }
 }
 
 @keyframes leaf-fall-drift {
-    0% { transform: translate3d(0, -16vh, 0) rotate(14deg); }
-    25% { transform: translate3d(-40px, 18vh, 0) rotate(-18deg); }
-    50% { transform: translate3d(16px, 48vh, 0) rotate(22deg); }
-    75% { transform: translate3d(-30px, 76vh, 0) rotate(-10deg); }
-    100% { transform: translate3d(10px, 116vh, 0) rotate(16deg); }
+    0% { transform: translate3d(0, -16vh, 0) rotate(10deg); }
+    50% { transform: translate3d(-16px, 50vh, 0) rotate(-12deg); }
+    100% { transform: translate3d(8px, 116vh, 0) rotate(8deg); }
 }
 
 @keyframes leaf-flutter {

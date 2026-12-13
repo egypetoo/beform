@@ -27,8 +27,8 @@
     {% endfor %}
 </div>
 <div class="leaves" aria-hidden="true">
-    {% for i in range(12) %}
-        <span class="leaves__leaf" style="--i: {{ i }}; --x: {{ (i * 47) % 100 }}; --d: {{ (i * 13) % 70 }}">
+    {% for i in range(6) %}
+        <span class="leaves__leaf" style="--i: {{ i }}; --x: {{ (i * 17) % 100 }}; --d: {{ (i * 19) % 60 }}">
             <svg class="leaves__shape" viewBox="0 0 64 84" fill="currentColor">
                 <path class="leaves__maple" d="M34 6c10 6 24 16 22 34-1 8-6 14-8 22-6 4-12 10-16 20-2-8-6-14-12-18-8-6-16-16-14-30 2-16 14-24 28-28z"/>
                 <path class="leaves__simple" d="M32 4c14 10 24 24 18 42-4 12-12 20-18 34-6-14-14-22-18-34C8 28 18 14 32 4z"/>
