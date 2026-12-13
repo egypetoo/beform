@@ -1504,7 +1504,7 @@ th {
     font-size: 11px;
 }
 
-body.season-winter {
+html[data-season="winter"] body {
     --bg: #070b12;
     --hero-bg: #0c121a;
     --glow-a: rgba(150, 198, 255, 0.22);
@@ -1513,7 +1513,7 @@ body.season-winter {
     --border: rgba(186, 220, 255, 0.16);
 }
 
-html[data-theme="light"] body.season-winter {
+html[data-theme="light"][data-season="winter"] body {
     --bg: #eef3f8;
     --hero-bg: #f7fbff;
     --glow-a: rgba(120, 168, 214, 0.28);
@@ -1522,7 +1522,7 @@ html[data-theme="light"] body.season-winter {
     --border: rgba(120, 160, 200, 0.28);
 }
 
-body.season-winter .glow {
+html[data-season="winter"] body .glow {
     background:
         radial-gradient(circle at 50% -8%, var(--glow-a), transparent 46%),
         radial-gradient(circle at 12% 100%, rgba(186, 220, 255, 0.16), transparent 32%),
@@ -1538,12 +1538,12 @@ body.season-newyear .lightning {
     display: none;
 }
 
-body.season-winter .hero,
-body.season-winter .form-shell {
+html[data-season="winter"] body .hero,
+html[data-season="winter"] body .form-shell {
     box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
-body.season-winter .hero::after {
+html[data-season="winter"] body .hero::after {
     content: "❄";
     position: absolute;
     left: 18px;
@@ -1555,23 +1555,114 @@ body.season-winter .hero::after {
     pointer-events: none;
 }
 
-html[data-theme="light"] body.season-winter .hero::after {
+html[data-theme="light"][data-season="winter"] body .hero::after {
     color: #6f95bf;
     opacity: 0.85;
 }
 
-body.season-newyear .hero::after {
+body.season-newyear .lightning {
+    display: none;
+}
+
+html[data-season="winter"] body .date-badge {
+    border-color: rgba(160, 200, 240, 0.45);
+    background: linear-gradient(180deg, rgba(186, 220, 255, 0.16), rgba(245, 130, 32, 0.08));
+}
+
+html[data-season="spring"] body {
+    --bg: #07110d;
+    --hero-bg: #0d1813;
+    --glow-a: rgba(146, 214, 170, 0.24);
+    --glow-b: rgba(244, 167, 197, 0.16);
+    --border: rgba(168, 214, 186, 0.18);
+}
+
+html[data-theme="light"][data-season="spring"] body {
+    --bg: #f3f8f4;
+    --hero-bg: #f8fcf8;
+    --glow-a: rgba(92, 168, 120, 0.22);
+    --glow-b: rgba(232, 140, 176, 0.16);
+    --border: rgba(120, 170, 140, 0.28);
+}
+
+html[data-season="spring"] body .glow {
+    background:
+        radial-gradient(circle at 50% -8%, var(--glow-a), transparent 46%),
+        radial-gradient(circle at 16% 100%, rgba(244, 190, 214, 0.16), transparent 32%),
+        radial-gradient(circle at 88% 80%, var(--glow-b), transparent 28%);
+}
+
+html[data-season="summer"] body {
+    --bg: #120e08;
+    --hero-bg: #1a140c;
+    --glow-a: rgba(255, 198, 92, 0.3);
+    --glow-b: rgba(245, 130, 32, 0.16);
+    --border: rgba(255, 196, 120, 0.16);
+}
+
+html[data-theme="light"][data-season="summer"] body {
+    --bg: #fbf6ee;
+    --hero-bg: #fffaf3;
+    --glow-a: rgba(245, 166, 35, 0.22);
+    --glow-b: rgba(227, 111, 18, 0.12);
+    --border: rgba(210, 150, 70, 0.28);
+}
+
+html[data-season="summer"] body .glow {
+    background:
+        radial-gradient(circle at 78% -6%, var(--glow-a), transparent 42%),
+        radial-gradient(circle at 12% 100%, rgba(255, 214, 140, 0.12), transparent 30%),
+        radial-gradient(circle at 90% 90%, var(--glow-b), transparent 28%);
+}
+
+html[data-season="autumn"] body {
+    --bg: #120d0a;
+    --hero-bg: #1a1210;
+    --glow-a: rgba(224, 140, 70, 0.26);
+    --glow-b: rgba(196, 92, 38, 0.14);
+    --border: rgba(224, 160, 96, 0.16);
+}
+
+html[data-theme="light"][data-season="autumn"] body {
+    --bg: #f8f3ec;
+    --hero-bg: #fffaf6;
+    --glow-a: rgba(196, 112, 48, 0.18);
+    --glow-b: rgba(168, 92, 40, 0.1);
+    --border: rgba(176, 120, 70, 0.28);
+}
+
+html[data-season="autumn"] body .glow {
+    background:
+        radial-gradient(circle at 50% -8%, var(--glow-a), transparent 46%),
+        radial-gradient(circle at 14% 100%, rgba(196, 112, 48, 0.14), transparent 32%),
+        radial-gradient(circle at 88% 86%, var(--glow-b), transparent 28%);
+}
+
+html[data-season] body .hero::after {
+    position: absolute;
+    left: 18px;
+    bottom: 14px;
+    font-size: 15px;
+    line-height: 1;
+    opacity: 0.75;
+    pointer-events: none;
+}
+
+html[data-season="spring"] body .hero::after { content: "✿"; color: #f2b6cf; }
+html[data-season="summer"] body .hero::after { content: "☀"; color: #ffc14d; }
+html[data-season="autumn"] body .hero::after { content: "🍂"; color: #e08a3c; }
+
+html[data-theme="light"][data-season="spring"] body .hero::after { color: #c45b86; }
+html[data-theme="light"][data-season="summer"] body .hero::after { color: #d4890b; }
+html[data-theme="light"][data-season="autumn"] body .hero::after { color: #b4631a; }
+
+html[data-season] body.season-newyear .hero::after {
     content: "✦";
     color: #ffd56a;
 }
 
-html[data-theme="light"] body.season-newyear .hero::after {
+html[data-theme="light"][data-season] body.season-newyear .hero::after {
     color: #c47d12;
-}
-
-body.season-winter .date-badge {
-    border-color: rgba(160, 200, 240, 0.45);
-    background: linear-gradient(180deg, rgba(186, 220, 255, 0.16), rgba(245, 130, 32, 0.08));
 }
 
 .lightning {
@@ -1742,6 +1833,175 @@ html[data-theme="light"] .snow__flake:nth-child(2n)::before {
     100% { transform: translate3d(-32px, 112vh, 0); }
 }
 
+.lightning,
+.snow,
+.petals,
+.summer,
+.leaves {
+    display: none;
+}
+
+html[data-season="winter"] .lightning,
+html[data-season="winter"] .snow,
+html[data-season="spring"] .petals,
+html[data-season="summer"] .summer,
+html[data-season="autumn"] .leaves {
+    display: block;
+}
+
+.petals,
+.summer,
+.leaves {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.petals__petal,
+.summer__mote,
+.leaves__leaf {
+    position: absolute;
+    top: -12%;
+    left: calc(var(--x) * 1%);
+    animation-duration: calc(10s + (var(--i) * 0.45s));
+    animation-delay: calc(var(--d) * -0.2s);
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+
+.petals__petal {
+    width: 11px;
+    height: 15px;
+    border-radius: 80% 0 80% 0;
+    background: #f4a7c5;
+    animation-name: petal-fall;
+}
+
+.petals__petal:nth-child(3n) { background: #fff7fb; width: 8px; height: 11px; }
+.petals__petal:nth-child(4n) { background: #b7e4c7; }
+.petals__petal:nth-child(odd) { animation-name: petal-fall-drift; }
+
+.summer__sun {
+    position: absolute;
+    top: -48px;
+    right: 6%;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 236, 176, 0.95) 0%, rgba(245, 166, 35, 0.55) 38%, transparent 70%);
+    animation: sun-pulse 7s ease-in-out infinite;
+}
+
+.summer__mote {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 214, 120, 0.9);
+    box-shadow: 0 0 10px rgba(255, 186, 70, 0.8);
+    animation-name: summer-rise;
+}
+
+.summer__mote:nth-child(3n) { width: 4px; height: 4px; }
+.summer__mote:nth-child(4n) { width: 8px; height: 8px; }
+
+.leaves__leaf {
+    width: 34px;
+    height: 44px;
+    color: #e07a2f;
+    filter: drop-shadow(0 3px 3px rgba(70, 28, 0, 0.28));
+    animation-name: leaf-fall;
+}
+
+.leaves__shape {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    animation: leaf-flutter 2.6s ease-in-out infinite alternate;
+}
+
+.leaves__simple { display: none; }
+
+.leaves__leaf:nth-child(3n) {
+    width: 22px;
+    height: 30px;
+    color: #d4a017;
+}
+
+.leaves__leaf:nth-child(3n) .leaves__maple { display: none; }
+.leaves__leaf:nth-child(3n) .leaves__simple { display: block; }
+
+.leaves__leaf:nth-child(4n) {
+    width: 42px;
+    height: 54px;
+    color: #c2410c;
+}
+
+.leaves__leaf:nth-child(5n) { color: #9a3412; }
+.leaves__leaf:nth-child(2n) { animation-name: leaf-fall-drift; }
+.leaves__leaf:nth-child(odd) .leaves__shape { animation-duration: 3.3s; }
+
+html[data-theme="light"] .leaves__leaf {
+    color: #c45c12;
+    filter: drop-shadow(0 1px 1px rgba(90, 40, 0, 0.2));
+}
+
+html[data-theme="light"] .leaves__leaf:nth-child(3n) { color: #a16207; }
+html[data-theme="light"] .leaves__leaf:nth-child(4n) { color: #9a3412; }
+html[data-theme="light"] .leaves__leaf:nth-child(5n) { color: #7c2d12; }
+html[data-theme="light"] .petals__petal:nth-child(3n) {
+    box-shadow: 0 0 0 1px rgba(180, 100, 130, 0.25);
+}
+
+html[data-theme="light"] .summer__mote {
+    background: #e29a12;
+    box-shadow: 0 0 0 1px rgba(160, 90, 10, 0.25);
+}
+
+@keyframes petal-fall {
+    0% { transform: translate3d(0, -12vh, 0) rotate(0deg); }
+    100% { transform: translate3d(36px, 112vh, 0) rotate(320deg); }
+}
+
+@keyframes petal-fall-drift {
+    0% { transform: translate3d(0, -12vh, 0) rotate(0deg); }
+    100% { transform: translate3d(-40px, 112vh, 0) rotate(-280deg); }
+}
+
+@keyframes summer-rise {
+    0% { transform: translate3d(0, 108vh, 0); opacity: 0; }
+    12% { opacity: 0.9; }
+    100% { transform: translate3d(-24px, -16vh, 0); opacity: 0; }
+}
+
+@keyframes sun-pulse {
+    0%, 100% { transform: scale(1); opacity: 0.8; }
+    50% { transform: scale(1.08); opacity: 1; }
+}
+
+@keyframes leaf-fall {
+    0% { transform: translate3d(0, -16vh, 0) rotate(-20deg); }
+    20% { transform: translate3d(36px, 12vh, 0) rotate(16deg); }
+    45% { transform: translate3d(-18px, 40vh, 0) rotate(-24deg); }
+    70% { transform: translate3d(28px, 68vh, 0) rotate(18deg); }
+    100% { transform: translate3d(-12px, 116vh, 0) rotate(-12deg); }
+}
+
+@keyframes leaf-fall-drift {
+    0% { transform: translate3d(0, -16vh, 0) rotate(14deg); }
+    25% { transform: translate3d(-40px, 18vh, 0) rotate(-18deg); }
+    50% { transform: translate3d(16px, 48vh, 0) rotate(22deg); }
+    75% { transform: translate3d(-30px, 76vh, 0) rotate(-10deg); }
+    100% { transform: translate3d(10px, 116vh, 0) rotate(16deg); }
+}
+
+@keyframes leaf-flutter {
+    from { transform: rotate(-14deg) scaleX(1); }
+    to { transform: rotate(16deg) scaleX(0.92); }
+}
+
 .newyear-canvas {
     position: fixed;
     inset: 0;
@@ -1898,6 +2158,9 @@ html[data-theme="light"] .newyear__intro-family {
 @media (prefers-reduced-motion: reduce) {
     .snow,
     .lightning,
+    .petals,
+    .summer,
+    .leaves,
     .newyear-canvas {
         display: none;
     }

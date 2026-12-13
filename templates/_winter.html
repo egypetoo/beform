@@ -15,5 +15,26 @@
         <span class="snow__flake" style="--i: {{ i }}; --x: {{ (i * 37) % 100 }}; --d: {{ (i * 19) % 90 }}"></span>
     {% endfor %}
 </div>
+<div class="petals" aria-hidden="true">
+    {% for i in range(16) %}
+        <span class="petals__petal" style="--i: {{ i }}; --x: {{ (i * 41) % 100 }}; --d: {{ (i * 17) % 80 }}"></span>
+    {% endfor %}
+</div>
+<div class="summer" aria-hidden="true">
+    <span class="summer__sun"></span>
+    {% for i in range(12) %}
+        <span class="summer__mote" style="--i: {{ i }}; --x: {{ (i * 53) % 100 }}; --d: {{ (i * 13) % 70 }}"></span>
+    {% endfor %}
+</div>
+<div class="leaves" aria-hidden="true">
+    {% for i in range(12) %}
+        <span class="leaves__leaf" style="--i: {{ i }}; --x: {{ (i * 47) % 100 }}; --d: {{ (i * 13) % 70 }}">
+            <svg class="leaves__shape" viewBox="0 0 64 84" fill="currentColor">
+                <path class="leaves__maple" d="M34 6c10 6 24 16 22 34-1 8-6 14-8 22-6 4-12 10-16 20-2-8-6-14-12-18-8-6-16-16-14-30 2-16 14-24 28-28z"/>
+                <path class="leaves__simple" d="M32 4c14 10 24 24 18 42-4 12-12 20-18 34-6-14-14-22-18-34C8 28 18 14 32 4z"/>
+            </svg>
+        </span>
+    {% endfor %}
+</div>
 <canvas id="newyear-canvas" class="newyear-canvas" hidden aria-hidden="true"></canvas>
 <script src="{{ url_for('static', filename='newyear.js') }}?v=8"></script>
