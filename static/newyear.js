@@ -24,7 +24,7 @@
         if (!canvas) return;
 
         document.body.classList.add("season-newyear");
-        showIntro(celebrationYear(today));
+        if (!introAlreadyShown()) showIntro(celebrationYear(today));
 
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -279,6 +279,20 @@
         start();
     }
 
+    function introAlreadyShown() {
+        try {
+            return sessionStorage.getItem("be-newyear-intro") === "1";
+        } catch (err) {
+            return false;
+        }
+    }
+
+    function markIntroShown() {
+        try {
+            sessionStorage.setItem("be-newyear-intro", "1");
+        } catch (err) {}
+    }
+
     function fillLetters(parent, text, indexStart) {
         var index = indexStart;
         for (var i = 0; i < text.length; i += 1) {
@@ -301,6 +315,7 @@
         intro.className = "newyear__intro";
         intro.setAttribute("role", "status");
         intro.setAttribute("aria-label", "Happy New Year " + year + ". Be Group Family");
+        markIntroShown();
         var line = document.createElement("p");
         line.className = "newyear__intro-line";
         line.setAttribute("aria-hidden", "true");

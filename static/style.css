@@ -1755,7 +1755,7 @@ html[data-theme="light"] .snow__flake:nth-child(2n)::before {
     position: fixed;
     z-index: 8;
     left: 50%;
-    top: 42%;
+    top: 30%;
     width: min(92vw, 560px);
     margin: 0;
     padding: 0;
@@ -1777,27 +1777,31 @@ html[data-theme="light"] .snow__flake:nth-child(2n)::before {
 .newyear__intro-family {
     color: #f58220;
     font-weight: 800;
-    text-shadow: 0 2px 14px rgba(245, 130, 32, 0.28);
+    -webkit-text-stroke: 0.7px rgba(28, 10, 0, 0.72);
+    paint-order: stroke fill;
+    text-shadow:
+        0 0 16px rgba(245, 130, 32, 0.95),
+        0 2px 8px rgba(0, 0, 0, 0.55);
 }
 
 .newyear__intro-line {
-    font-size: clamp(26px, 6.2vw, 48px);
+    font-size: clamp(32px, 7vw, 56px);
     letter-spacing: 0.06em;
     line-height: 1.05;
     text-transform: uppercase;
 }
 
 .newyear__intro-year {
-    margin-top: 6px;
-    font-size: clamp(20px, 4vw, 32px);
-    letter-spacing: 0.22em;
+    margin-top: 4px;
+    font-size: clamp(26px, 5vw, 40px);
+    letter-spacing: 0.2em;
 }
 
 .newyear__intro-family {
-    margin-top: 12px;
-    font-size: clamp(16px, 3.4vw, 26px);
-    font-weight: 700;
-    letter-spacing: 0.04em;
+    margin-top: 10px;
+    font-size: clamp(20px, 4vw, 30px);
+    font-weight: 800;
+    letter-spacing: 0.03em;
     line-height: 1.2;
 }
 
@@ -1825,7 +1829,10 @@ html[data-theme="light"] .snow__flake:nth-child(2n)::before {
 html[data-theme="light"] .newyear__intro-line,
 html[data-theme="light"] .newyear__intro-year,
 html[data-theme="light"] .newyear__intro-family {
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+    -webkit-text-stroke: 0.6px rgba(255, 255, 255, 0.92);
+    text-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.95),
+        0 0 14px rgba(245, 130, 32, 0.55);
 }
 
 @keyframes newyear-intro {
