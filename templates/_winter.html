@@ -15,3 +15,5 @@
         <span class="snow__flake" style="--i: {{ i }}; --x: {{ (i * 37) % 100 }}; --d: {{ (i * 19) % 90 }}"></span>
     {% endfor %}
 </div>
+<canvas id="newyear-canvas" class="newyear-canvas" hidden aria-hidden="true"></canvas>
+<script src="{{ url_for('static', filename='newyear.js') }}?v=7"></script>

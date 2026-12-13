@@ -1529,6 +1529,15 @@ body.season-winter .glow {
         radial-gradient(circle at 90% 88%, var(--glow-b), transparent 28%);
 }
 
+body.season-newyear {
+    --glow-a: rgba(255, 206, 110, 0.28);
+    --glow-b: rgba(245, 130, 32, 0.18);
+}
+
+body.season-newyear .lightning {
+    display: none;
+}
+
 body.season-winter .hero,
 body.season-winter .form-shell {
     box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.22);
@@ -1549,6 +1558,15 @@ body.season-winter .hero::after {
 html[data-theme="light"] body.season-winter .hero::after {
     color: #6f95bf;
     opacity: 0.85;
+}
+
+body.season-newyear .hero::after {
+    content: "✦";
+    color: #ffd56a;
+}
+
+html[data-theme="light"] body.season-newyear .hero::after {
+    color: #c47d12;
 }
 
 body.season-winter .date-badge {
@@ -1724,10 +1742,163 @@ html[data-theme="light"] .snow__flake:nth-child(2n)::before {
     100% { transform: translate3d(-32px, 112vh, 0); }
 }
 
+.newyear-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.newyear__intro {
+    position: fixed;
+    z-index: 8;
+    left: 50%;
+    top: 42%;
+    width: min(92vw, 560px);
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    pointer-events: none;
+    text-align: center;
+    transform: translate(-50%, -50%);
+    animation: newyear-intro 6.4s cubic-bezier(0.16, 0.84, 0.24, 1) forwards;
+}
+
+.newyear__intro p {
+    margin: 0;
+}
+
+.newyear__intro-line,
+.newyear__intro-year,
+.newyear__intro-family {
+    color: #f58220;
+    font-weight: 800;
+    text-shadow: 0 2px 14px rgba(245, 130, 32, 0.28);
+}
+
+.newyear__intro-line {
+    font-size: clamp(26px, 6.2vw, 48px);
+    letter-spacing: 0.06em;
+    line-height: 1.05;
+    text-transform: uppercase;
+}
+
+.newyear__intro-year {
+    margin-top: 6px;
+    font-size: clamp(20px, 4vw, 32px);
+    letter-spacing: 0.22em;
+}
+
+.newyear__intro-family {
+    margin-top: 12px;
+    font-size: clamp(16px, 3.4vw, 26px);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+}
+
+.newyear__intro span {
+    display: inline-block;
+    opacity: 0;
+    animation: newyear-letter 0.85s cubic-bezier(0.18, 1.35, 0.35, 1) forwards;
+    animation-delay: calc(0.18s + (var(--d) * 0.07s));
+}
+
+.newyear__intro-year span {
+    animation-name: newyear-digit;
+}
+
+.newyear__intro-family span {
+    animation-name: newyear-family;
+    animation-duration: 0.7s;
+}
+
+.newyear__intro span.is-space {
+    animation: none;
+    opacity: 1;
+}
+
+html[data-theme="light"] .newyear__intro-line,
+html[data-theme="light"] .newyear__intro-year,
+html[data-theme="light"] .newyear__intro-family {
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+@keyframes newyear-intro {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -36%) scale(0.9);
+    }
+    10% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+    74% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -68%) scale(1.04);
+    }
+}
+
+@keyframes newyear-letter {
+    0% {
+        opacity: 0;
+        transform: translateY(130%) scale(0.25) rotate(-14deg);
+    }
+    58% {
+        opacity: 1;
+        transform: translateY(-16%) scale(1.14) rotate(4deg);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1) rotate(0deg);
+    }
+}
+
+@keyframes newyear-digit {
+    0% {
+        opacity: 0;
+        transform: translateY(-160%) scale(0.3);
+    }
+    62% {
+        opacity: 1;
+        transform: translateY(14%) scale(1.16);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes newyear-family {
+    0% {
+        opacity: 0;
+        transform: translateY(90%) scale(0.8);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .snow,
-    .lightning {
+    .lightning,
+    .newyear-canvas {
         display: none;
+    }
+
+    .newyear__intro,
+    .newyear__intro span {
+        animation: none;
+        opacity: 1;
     }
 }
 
