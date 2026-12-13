@@ -12,10 +12,6 @@
         return false;
     }
 
-    function celebrationYear(date) {
-        return date.getMonth() === START_MONTH ? date.getFullYear() + 1 : date.getFullYear();
-    }
-
     function boot() {
         var today = new Date();
         if (!inSeason(today)) return;
@@ -24,7 +20,6 @@
         if (!canvas) return;
 
         document.body.classList.add("season-newyear");
-        if (!introAlreadyShown()) showIntro(celebrationYear(today));
 
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -277,73 +272,6 @@
         });
 
         start();
-    }
-
-    function introAlreadyShown() {
-        try {
-            return sessionStorage.getItem("be-newyear-intro") === "1";
-        } catch (err) {
-            return false;
-        }
-    }
-
-    function markIntroShown() {
-        try {
-            sessionStorage.setItem("be-newyear-intro", "1");
-        } catch (err) {}
-    }
-
-    function fillLetters(parent, text, indexStart) {
-        var index = indexStart;
-        for (var i = 0; i < text.length; i += 1) {
-            var span = document.createElement("span");
-            if (text.charAt(i) === " ") {
-                span.className = "is-space";
-                span.textContent = "\u00a0";
-            } else {
-                span.style.setProperty("--d", String(index));
-                span.textContent = text.charAt(i);
-                index += 1;
-            }
-            parent.appendChild(span);
-        }
-        return index;
-    }
-
-    function showIntro(year) {
-        var intro = document.createElement("div");
-        intro.className = "newyear__intro";
-        intro.setAttribute("role", "status");
-        intro.setAttribute("aria-label", "Happy New Year " + year + ". Be Group Family");
-        markIntroShown();
-        var line = document.createElement("p");
-        line.className = "newyear__intro-line";
-        line.setAttribute("aria-hidden", "true");
-        var yearLine = document.createElement("p");
-        yearLine.className = "newyear__intro-year";
-        yearLine.setAttribute("aria-hidden", "true");
-        var next = fillLetters(line, "Happy New Year", 0);
-        next = fillLetters(yearLine, String(year), next);
-        var family = document.createElement("p");
-        family.className = "newyear__intro-family";
-        family.setAttribute("aria-hidden", "true");
-        fillLetters(family, "Be Group Family", next);
-        intro.appendChild(line);
-        intro.appendChild(yearLine);
-        intro.appendChild(family);
-        document.body.appendChild(intro);
-
-        function removeIntro() {
-            if (intro.parentNode) intro.parentNode.removeChild(intro);
-        }
-
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            window.setTimeout(removeIntro, 2200);
-            return;
-        }
-        intro.addEventListener("animationend", function (event) {
-            if (event.target === intro) removeIntro();
-        });
     }
 
     if (document.readyState === "loading") {

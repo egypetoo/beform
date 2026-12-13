@@ -16,7 +16,20 @@
             {% include "_brand_row.html" %}
             <p class="eyebrow">Human Resources</p>
             <h1>HR Request Form</h1>
-            <p class="subtitle">Enter your fingerprint, choose department and team, and your name will appear automatically.</p>
+            <p class="subtitle newyear-slot">Enter your fingerprint, choose department and team, and your name will appear automatically.</p>
+            <p class="newyear-greeting">
+                <span class="newyear-greeting__title">Happy New Year</span>
+                <span class="newyear-greeting__year" id="newyear-year"></span>
+                <span class="newyear-greeting__family">Be Group Family</span>
+            </p>
+            <script>
+            (function () {
+                var year = document.documentElement.getAttribute("data-newyear");
+                var node = document.getElementById("newyear-year");
+                if (!year || !node) return;
+                node.textContent = year;
+            })();
+            </script>
             <div class="date-badge" id="today-badge">
                 <span id="today-label">Today</span>
                 <strong id="today-value">{{ today_display }}</strong>

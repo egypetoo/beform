@@ -14,11 +14,23 @@
             : (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
         document.documentElement.setAttribute("data-theme", theme);
         document.documentElement.setAttribute("data-season", seasonName(new Date()));
+        var now = new Date();
+        var month = now.getMonth();
+        var day = now.getDate();
+        if ((month === 11 && day >= 13) || (month === 0 && day <= 7)) {
+            document.documentElement.setAttribute("data-newyear", String(month === 11 ? now.getFullYear() + 1 : now.getFullYear()));
+        }
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute("content", theme === "light" ? "#f4f1ec" : "#070707");
     } catch (err) {
         document.documentElement.setAttribute("data-theme", "dark");
         document.documentElement.setAttribute("data-season", seasonName(new Date()));
+        var fallback = new Date();
+        var fallbackMonth = fallback.getMonth();
+        var fallbackDay = fallback.getDate();
+        if ((fallbackMonth === 11 && fallbackDay >= 13) || (fallbackMonth === 0 && fallbackDay <= 7)) {
+            document.documentElement.setAttribute("data-newyear", String(fallbackMonth === 11 ? fallback.getFullYear() + 1 : fallback.getFullYear()));
+        }
     }
 })();
 </script>
